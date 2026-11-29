@@ -11,6 +11,7 @@ It looks and works the same as the original by [Daniel Fu (greenturtle1134)](htt
 - See which senior labs you qualify for.
 - Fill in the graduation-requirement checkboxes.
 - Enter middle-school credit.
+- GPA calculator (tab on the right edge): enter grades, see GPA so far, projected, max possible, per year, and the average needed for a goal. FCPS scale (HN +0.5, AP/post-AP +1.0), semester courses ½ credit, middle school HS-credit courses included. Grades save with the plan and Export, but not Share links.
 - Use the Summer, Online and Skip tests rows. The grid shrinks to fit them on one screen.
 - Skip tests: CS Readiness Assessment (Foundations, counts for prerequisites, no credit) and FCPS World Languages Credit by Exam (levels 1-3, real credit).
 - Save/load, export, and autosave.

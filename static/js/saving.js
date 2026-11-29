@@ -5,7 +5,8 @@ function getSettings() {
         lang_lvl: $("#ms-lang-level").val(),
         epf: $("#ms-epf-yes").prop("checked"),
         mentorship: $("#mentorshipCheck").is(":checked"),
-        lab: chosenLab
+        lab: chosenLab,
+        gpa: gpaState
     }; 
 }
 
@@ -21,6 +22,8 @@ function setSettings(settings) {
     }
     $("#mentorshipCheck").prop("checked", settings.mentorship);
     chosenLab = (settings.lab && labs[settings.lab]) ? settings.lab : null;
+    // Grades only change when the loaded plan has them (shared links and templates don't)
+    if (settings.gpa) { gpaState = normalizeGPA(settings.gpa); $("#gpa-goal").val(gpaState.goal); }
     updateMentorship();
 }
 
@@ -85,7 +88,10 @@ function loadFromClip() {
 }
 
 function exportSummary() {
-    $("#export-area").text(getScheduleString(readCourses()));
+    var text = getScheduleString(readCourses());
+    if ($("#export-gpa").is(":checked")) { text += "\n" + gpaExportText(); }
+    $("#export-area").text(text);
+    $("#print-gpa").text($("#export-gpa").is(":checked") ? gpaExportText() : "");
 }
 
 function getScheduleString(schedule) {
@@ -113,7 +119,8 @@ function getScheduleString(schedule) {
 }
 
 function stringifyPeriod(period) {
-    return period.map(function (id) { return getCourseNameString(courses[id]); }).join(" | ");
+    var grades = $("#export-gpa").is(":checked");
+    return period.map(function (id) { return getCourseNameString(courses[id]) + (grades ? gradeTag(id) : ""); }).join(" | ");
 }
 
 function autosave() {

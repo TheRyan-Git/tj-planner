@@ -632,3 +632,39 @@ td.grid__box.grid__box--skip {
         height: 5.2rem !important;
     }
 }
+
+/* ---------------- GPA calculator */
+#gpa-tab {
+    position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+    z-index: 1030; border-radius: 8px 0 0 8px; padding: 10px 7px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-weight: 700; box-shadow: -2px 2px 8px rgba(0,0,0,.25);
+}
+#gpa-tab span { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 1px; }
+.modal-side .modal-dialog {
+    position: fixed; right: 0; top: 0; bottom: 0; margin: 0;
+    width: 460px; max-width: 100%; transform: translateX(100%); transition: transform .25s ease-out;
+}
+.modal-side.show .modal-dialog { transform: none; }
+.modal-side .modal-content { height: 100%; border-radius: 0; overflow-y: auto; }
+body.a11y-motion .modal-side .modal-dialog { transition: none; }
+.gpa-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.gpa-card { border: 1px solid #ccd; border-radius: 6px; padding: 6px; text-align: center; background: #f7f9fc; }
+.gpa-card--max { background: #eef8ef; }
+.gpa-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; color: #444; }
+.gpa-num { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.gpa-num small { font-size: .6rem; font-weight: 700; color: #555; margin: 0 4px 0 1px; }
+.gpa-note { font-size: .75rem; color: #555; }
+#gpa-table td, #gpa-table th { vertical-align: middle; }
+#gpa-table .gpa-year th { background: #eef1f6; font-size: .9rem; }
+#gpa-table .gpa-name { font-size: .9rem; }
+#gpa-table select { min-width: 4.6em; }
+#gpa-table .gpa-level { min-width: 5.6em; }
+@media (max-width: 991.98px) {
+    #gpa-tab { top: auto; bottom: 30%; padding: 8px 5px; }
+    .gpa-num { font-size: 1.05rem; }
+}
+@media print {
+    #gpa-tab { display: none !important; }
+    #print-gpa:not(:empty) { display: block !important; font-size: 9pt; white-space: pre-wrap; margin-top: 8px; border: none; }
+}

@@ -16,7 +16,7 @@ function buildReport() {
         lines.push("Errors: " + window.__errors.slice(-5).join(" || "));
     }
     if ($("#report-plan").is(":checked")) {
-        lines.push("Schedule: " + location.origin + location.pathname + "#plan=" + encodePlan(getString()));
+        lines.push("Schedule: " + location.origin + location.pathname + "#plan=" + encodePlan(getPublicString()));
     }
     return lines.join("\n");
 }

@@ -20,6 +20,7 @@ function onSmallScreen() {
 
 // Runs after every change to the grid (called from onUpdate)
 function afterUpdate() {
+    if (typeof renderGPA === "function") { renderGPA(); }
     var grid = readCourses();
     var planned = new Set();
     ["freshman", "sophomore", "junior", "senior"].forEach(function (name, year) {
@@ -56,7 +57,7 @@ function decodePlan(code) {
 }
 
 function sharePlan() {
-    var url = location.origin + location.pathname + "#plan=" + encodePlan(getString());
+    var url = location.origin + location.pathname + "#plan=" + encodePlan(getPublicString());
     var text = "Here's my TJ 4-year plan:";
     if (navigator.share && onSmallScreen()) {
         navigator.share({title: "TJ Four Year Planner", text: text, url: url}).catch(function () {});

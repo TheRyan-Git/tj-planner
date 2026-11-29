@@ -378,6 +378,47 @@
             </div>
         </div>
     </div>
+    <button id="gpa-tab" type="button" class="btn btn-warning" data-toggle="modal" data-target="#gpaPanel" title="GPA calculator">
+        <i class="fas fa-calculator" aria-hidden="true"></i><span>GPA</span>
+    </button>
+    <div class="modal fade modal-side" id="gpaPanel" tabindex="-1" role="dialog" aria-labelledby="gpa-title" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h4 class="modal-title" id="gpa-title"><i class="fas fa-calculator mr-1" aria-hidden="true"></i>GPA calculator</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body pt-2">
+                    <div class="gpa-cards">
+                        <div class="gpa-card"><div class="gpa-label">So far</div><div class="gpa-num" id="gpa-so-far"></div><div class="gpa-note" id="gpa-so-far-note"></div></div>
+                        <div class="gpa-card"><div class="gpa-label">Projected</div><div class="gpa-num" id="gpa-proj"></div>
+                            <div class="gpa-note">rest at <select id="gpa-assume" class="custom-select custom-select-sm d-inline-block w-auto" aria-label="Assumed grade for courses without a grade">
+                                <option>A</option><option>A-</option><option>B+</option><option>B</option><option>B-</option><option>C+</option><option>C</option></select></div></div>
+                        <div class="gpa-card gpa-card--max"><div class="gpa-label">Max possible</div><div class="gpa-num" id="gpa-max"></div><div class="gpa-note" id="gpa-max-note"></div></div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center mt-2" style="gap:6px">
+                        <label for="gpa-goal" class="mb-0">Goal (weighted):</label>
+                        <input id="gpa-goal" type="number" step="0.01" min="0" max="5" class="form-control form-control-sm" style="width:5.5em" placeholder="4.30">
+                        <span id="gpa-need" class="small font-weight-bold" aria-live="polite"></span>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center mt-2" style="gap:6px">
+                        <button id="gpa-all-a" type="button" class="btn btn-sm btn-outline-success">Fill blanks with A</button>
+                        <button id="gpa-clear" type="button" class="btn btn-sm btn-outline-danger">Clear grades</button>
+                        <div class="custom-control custom-checkbox ml-1">
+                            <input type="checkbox" class="custom-control-input" id="gpa-ms" checked>
+                            <label class="custom-control-label small" for="gpa-ms">Include middle school HS-credit courses</label>
+                        </div>
+                    </div>
+                    <table id="gpa-table" class="table table-sm mt-2 mb-1">
+                        <thead><tr><th scope="col">Course</th><th scope="col">Level</th><th scope="col">Grade</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                    <p class="small text-muted mb-0">FCPS scale: A 4.0, A- 3.7, B+ 3.3 … D 1.0, F 0. HN +0.5, AP and post-AP +1.0. Semester courses are ½ credit. Leave a grade blank for courses you haven't finished. Grades stay on this device and aren't put in Share links. Your official GPA is on your transcript.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <pre id="print-gpa" class="d-none"></pre>
     <div class="modal fade" id="exportModal" tabindex="-1" role="dialog" aria-labelledby="exportModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
@@ -388,6 +429,10 @@
                     </button>
                 </div>
                 <div class="modal-body">
+                    <div class="custom-control custom-checkbox mb-2">
+                        <input type="checkbox" class="custom-control-input" id="export-gpa" checked onchange="exportSummary()">
+                        <label class="custom-control-label" for="export-gpa">Include grades and GPA</label>
+                    </div>
                     <textarea class="form-control" id="export-area" rows=10 readonly></textarea>
                     <div class="d-flex flex-row mt-2">
                         <button class="btn btn-primary flex-fill mr-1" type="button" onclick="window.print()"><i class="fas fa-print" aria-hidden="true"></i> Print</button>
@@ -409,6 +454,7 @@
                 <tbody>
                     <tr><th scope="row">What do the icons mean?</th><td><i class="fas fa-check-circle" style="color:#18794e" aria-hidden="true"></i> All set.<br><i class="fas fa-exclamation-circle" style="color:#b35c00" aria-hidden="true"></i> Allowed, but not the usual grade for it.<br><i class="fas fa-times-circle" style="color:#c62828" aria-hidden="true"></i> Missing something. The reason is under the course name; tap the ✕ to see the courses you need.</td></tr>
                     <tr><th scope="row">Can I skip Foundations of CS?</th><td>Yes. Pass the CS Readiness Assessment (in Java, given in late spring) or get a 5 on AP CS A. You start in AP CS A, and that becomes your CS credit. An AP score by itself isn't credit.</td></tr>
+                    <tr><th scope="row">How does the GPA tab work?</th><td>Tap GPA on the right edge. Enter grades for finished courses and leave the rest blank. It shows your GPA so far, a projection, the max you can still reach, and what you need for a goal. FCPS adds 0.5 for HN and 1.0 for AP, and counts high school courses from middle school unless you had them removed.</td></tr>
                     <tr><th scope="row">Can I test out of a language?</th><td>If you already speak one, the FCPS World Languages Credit by Exam can give you up to 3 credits. You get two tries per language, one per year. Ask your counselor to sign up.</td></tr>
                     <tr><th scope="row">Where do skip tests go?</th><td>Turn on "Skip tests" under the course list. Foundations of CS there means you passed the CS Readiness Assessment (no credit). Language levels there count as credit by exam.</td></tr>
                     <tr><th scope="row">When does CS have to be done?</th><td>Before 11th grade. The summer after 10th is your last chance.</td></tr>
