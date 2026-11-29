@@ -275,7 +275,10 @@
                     <button class="btn btn-success flex-fill ml-1" type="button" data-toggle="modal" data-target="#saveModal" aria-expanded="false" aria-controls="saveModal">
                         Save/Load
                     </button>
-                    <button class="btn btn-danger flex-fill ml-1" type="button" onclick="loadJSON(defaults.states.minimal);">
+                    <button id="undo-btn" class="btn btn-secondary flex-fill ml-1" type="button" onclick="undo()" disabled title="Undo (Ctrl+Z)">
+                        <i class="fas fa-undo" aria-hidden="true"></i> Undo
+                    </button>
+                    <button class="btn btn-danger flex-fill ml-1" type="button" onclick="loadJSON(defaults.states.minimal); notify('Schedule reset.', true);">
                         Reset
                     </button>
                 </div>
@@ -388,27 +391,28 @@
             <div class="modal-body">
               <table class="table table-sm table-striped mb-2" id="tips-table">
                 <tbody>
-                    <tr><th scope="row">Skip Foundations of CS?</th><td>Pass the CS Readiness Assessment (late spring, Java) or score a 5 on AP CS A, then start in AP CS A. It earns your CS credit; the AP exam alone doesn't.</td></tr>
-                    <tr><th scope="row">When is CS due?</th><td>One CS credit before junior year.</td></tr>
-                    <tr><th scope="row">Skip a math level?</th><td>No. Algebra 1 → Geometry HN → Algebra 2 HN → AP Precalc AB or BC.</td></tr>
-                    <tr><th scope="row">AB or BC?</th><td>AP Precalc AB → Calc AB. AP Precalc BC → Calc BC.</td></tr>
-                    <tr><th scope="row">Summer math?</th><td>Only Geometry HN (FCPS), for incoming 9th graders who finished Algebra 1.</td></tr>
-                    <tr><th scope="row">Summer courses?</th><td>FCPS Honors/AP only for core credit. Non-FCPS needs an IS-158 approved first. One advancement course per summer (Self-Directed EPF can be added).</td></tr>
-                    <tr><th scope="row">Middle school credit?</th><td>HS math and language courses count for credit and GPA. Parents can ask to remove them within 9 weeks of 9th grade (then no credit).</td></tr>
-                    <tr><th scope="row">Language?</th><td>3 levels of one language. Middle school levels count. 2 + 2 doesn't.</td></tr>
-                    <tr><th scope="row">EPF?</th><td>Self-Directed EPF (8th course, $130, grades 9-11), Online Campus EPF, or AP Macro/Micro.</td></tr>
-                    <tr><th scope="row">8th course?</th><td>One per year, after school, $680. Electives only, except EPF. HPE 10 can't be an 8th course.</td></tr>
-                    <tr><th scope="row">Online Campus?</th><td>One per year as one of your 7. Free. Weekly evening meeting; off-campus period.</td></tr>
-                    <tr><th scope="row">4th social studies?</th><td>AP Human Geography or a course marked "Counts as 4th social studies".</td></tr>
-                    <tr><th scope="row">AP Physics 1 or C?</th><td>Same mechanics. C M needs Calc AB with it; C M&amp;EM needs Calc BC. No Chemistry needed first, so 10th graders can take it.</td></tr>
-                    <tr><th scope="row">Senior science?</th><td>Already took AP Bio, AP Chem, APES or a 2nd AP physics? Then 12th-grade science must be one of those APs.</td></tr>
-                    <tr><th scope="row">AP Bio in 10th?</th><td>Yes, with Chemistry the same year.</td></tr>
-                    <tr><th scope="row">Chem in 9th?</th><td>Only if you're in AP Precalc or higher that year.</td></tr>
-                    <tr><th scope="row">Course requests?</th><td>7 credits + 6 alternates in StudentVUE, then a 10-20 min advising meeting (Jan-Mar). Requests lock after advising.</td></tr>
-                    <tr><th scope="row">Change later?</th><td>Week 1: errors only. Week 2: level changes and drops. Lab switches and elective preference changes after week 2 aren't approved.</td></tr>
+                    <tr><th scope="row">What do the icons mean?</th><td><i class="fas fa-check-circle" style="color:#18794e" aria-hidden="true"></i> All set.<br><i class="fas fa-exclamation-circle" style="color:#b35c00" aria-hidden="true"></i> Allowed, but not the usual grade for it.<br><i class="fas fa-times-circle" style="color:#c62828" aria-hidden="true"></i> Missing something. The reason is under the course name; tap the ✕ to see the courses you need.</td></tr>
+                    <tr><th scope="row">Can I skip Foundations of CS?</th><td>Yes. Pass the CS Readiness Assessment (in Java, given in late spring) or get a 5 on AP CS A. You start in AP CS A, and that becomes your CS credit. An AP score by itself isn't credit.</td></tr>
+                    <tr><th scope="row">When does CS have to be done?</th><td>Before 11th grade. The summer after 10th is your last chance.</td></tr>
+                    <tr><th scope="row">Can I skip a math level?</th><td>No. It goes Algebra 1 → Geometry HN → Algebra 2 HN → AP Precalc (AB or BC).</td></tr>
+                    <tr><th scope="row">AB or BC?</th><td>Precalc AB leads to Calc AB. Precalc BC leads to Calc BC.</td></tr>
+                    <tr><th scope="row">Can I take math over the summer?</th><td>Only Geometry HN through FCPS, and only if you're coming into 9th grade with Algebra 1 done.</td></tr>
+                    <tr><th scope="row">What about other summer classes?</th><td>Core classes only count if FCPS offers them at Honors or AP. Anything outside FCPS needs an IS-158 approved before you sign up. One class per summer to get ahead (Self-Directed EPF can be extra).</td></tr>
+                    <tr><th scope="row">Do middle school classes count?</th><td>Yes. High school math and language classes count toward credits and GPA. Parents can ask to drop them from your transcript in the first 9 weeks of 9th grade, but you lose the credit.</td></tr>
+                    <tr><th scope="row">What's the language requirement?</th><td>3 levels of the same language. Middle school levels count. Two years each of two languages doesn't.</td></tr>
+                    <tr><th scope="row">How do I get EPF?</th><td>Self-Directed EPF (8th course, $130, grades 9–11), EPF through Online Campus, or AP Macro/Micro.</td></tr>
+                    <tr><th scope="row">What's an 8th course?</th><td>An extra online class after school. One per year, $680. Electives only, except EPF. HPE 10 can't be taken this way.</td></tr>
+                    <tr><th scope="row">What's Online Campus?</th><td>One of your 7 classes can be online each year, free. It meets online once a week in the evening, and that period you're off campus.</td></tr>
+                    <tr><th scope="row">What counts as 4th social studies?</th><td>AP Human Geography, or anything marked "Counts as 4th social studies" (like History of Science or two semester electives).</td></tr>
+                    <tr><th scope="row">Chemistry in 9th?</th><td>Only if you're in AP Precalc or higher that year.</td></tr>
+                    <tr><th scope="row">AP Physics 1 or C?</th><td>Same mechanics. Physics 1 is algebra-based. C needs calculus the same year: Calc AB for Mechanics, Calc BC for Mech + E&amp;M. You can take C in 10th.</td></tr>
+                    <tr><th scope="row">AP Bio in 10th?</th><td>Yes, alongside Chemistry.</td></tr>
+                    <tr><th scope="row">What science senior year?</th><td>If you've taken AP Bio, AP Chem, APES, or two AP physics courses, your senior science has to be one of those APs.</td></tr>
+                    <tr><th scope="row">How do course requests work?</th><td>Enter 7 credits and 6 alternates in StudentVUE, then meet with your counselor (Jan–Mar). Your picks lock after that meeting.</td></tr>
+                    <tr><th scope="row">Can I change my schedule later?</th><td>Week 1: only fixes for mistakes. Week 2: level changes and drops. After that it's hard, and switching labs or swapping an elective you don't want isn't allowed.</td></tr>
                 </tbody>
               </table>
-              <p class="small text-muted mb-0">Sources: <a href="https://tjhsst.fcps.edu/tjhsst-diploma-requirements">diploma requirements</a>, <a href="https://tjhsst.fcps.edu/FAQ">TJ FAQs</a>, <a href="https://tjhsst.fcps.edu/academics/computer-science">CS</a>, <a href="https://tjhsst.fcps.edu/tjhsst-online-course-policy">online</a>, <a href="https://tjhsst.fcps.edu/summer-school-policy">summer</a>, <a href="https://tjhsst.fcps.edu/schedule-change-policy">schedule change</a> policies. Unofficial; confirm with your counselor.</p>
+              <p class="small text-muted mb-0">Sources: <a href="https://tjhsst.fcps.edu/tjhsst-diploma-requirements">diploma requirements</a>, <a href="https://tjhsst.fcps.edu/FAQ">TJ FAQs</a>, <a href="https://tjhsst.fcps.edu/academics/computer-science">CS</a>, <a href="https://tjhsst.fcps.edu/tjhsst-online-course-policy">online</a>, <a href="https://tjhsst.fcps.edu/summer-school-policy">summer</a>, <a href="https://tjhsst.fcps.edu/schedule-change-policy">schedule change</a> policies. Not official. Check with your counselor.</p>
             </div>
           </div>
         </div>
@@ -446,7 +450,7 @@
                     <label class="custom-control-label" for="a11y-motion"><b>Reduce motion</b><br><small class="text-muted">Turns off animations (also on if your device asks for reduced motion).</small></label>
                 </div>
                 <hr>
-                <p class="small mb-1"><b>Keyboard:</b> Tab to a course or box · Enter/Space selects or places · Delete removes · Esc cancels · <kbd>/</kbd> jumps to search.</p>
+                <p class="small mb-1"><b>Keyboard:</b> Tab to a course or box · Enter/Space selects or places · Delete removes · Esc cancels · <kbd>/</kbd> search · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo.</p>
                 <p class="small mb-0"><b>Touch:</b> tap a course, then tap a highlighted box. Tap a course with ✕ to see why.</p>
             </div>
             <div class="modal-footer">
@@ -503,7 +507,7 @@
                 <p><b>Economics &amp; Personal Finance</b> - Usually taken through Online Campus (school day), or as the Self-Directed EPF 8th course ($) in 9th-11th grade. AP Macro/Micro also fills this requirement.</p>
                 <p><b>AP Physics 1 or C</b> - The physics requirement on the {{ school_year }} sheet.</p>
                 <p><b>4th (*) science credit</b> - See above.</p>
-                <p><b>CS by end of 11th grade</b> - Foundations of Computer Science (or AP Computer Science A) must be finished by the end of junior year.</p>
+                <p><b>CS before 11th grade</b> - Foundations of Computer Science (or AP Computer Science A) has to be done before junior year. The summer after 10th is the last chance.</p>
                 <h5>Summer and online</h5>
                 <p>The summer row only accepts courses TJ accepts from summer school (Health &amp; PE and Economics &amp; Personal Finance). Core courses only count from summer if FCPS offers them at the Honors/AP level, so check with your counselor first. Outside programs need an IS-158 form <em>before</em> you enroll.</p>
                 <p>The online row is for Online Campus: one course per year during the school day (no tuition), or an 8th course after school (tuition applies).</p>
@@ -533,6 +537,8 @@
     </div>
     <div id="tap-bar" class="shadow" role="status" aria-live="polite">
         <span id="tap-text"></span>
+        <button id="tap-details" type="button" class="btn btn-sm btn-info ml-2">Details</button>
+        <button id="tap-undo" type="button" class="btn btn-sm btn-warning ml-2">Undo</button>
         <button id="tap-remove" type="button" class="btn btn-sm btn-danger ml-2">Remove</button>
         <button id="tap-cancel" type="button" class="btn btn-sm btn-light ml-1">Cancel</button>
     </div>

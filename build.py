@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.6.0"  # bump when you publish a new data year or feature
+VERSION = "2.7.0"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -50,7 +50,7 @@ REQUIREMENTS = [
     ("econ", "Econ & Personal Finance", 1),
     ("physics", "AP Physics", 1),
     ("sci4", "4th (*) science", 1),
-    ("cs", "CS by end of 11th grade", 1),
+    ("cs", "CS before 11th grade", 1),
 ]
 
 DEPT_ORDER = [

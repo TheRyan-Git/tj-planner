@@ -97,9 +97,9 @@ function checkCourse(course_id, other, state, location) {
     course = courses[course_id];
 
     // Update requirements stuff
-    // Computer science must be finished by the end of junior year
-    // (the summer row of senior year is the summer *before* senior year, so it still counts).
-    if ((location.year < 3 || (location.year === 3 && location.index === 0)) && course.category === "Computer Science") {
+    // Computer science must be done before 11th grade
+    // (the summer row of junior year is the summer *before* junior year, so it still counts).
+    if ((location.year < 2 || (location.year === 2 && location.index === 0)) && course.category === "Computer Science") {
         state.grad.cs = 1;
     }
 

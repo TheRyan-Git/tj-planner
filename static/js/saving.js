@@ -100,23 +100,47 @@ function stringifyPeriod(period) {
 }
 
 function autosave() {
+    var current = getString();
+    historyPush(current);
     if (typeof(Storage) !== "undefined") {
-        localStorage.setItem("autosaved-2026-27", getString());
+        localStorage.setItem("autosaved-2026-27", current);
+    }
+}
+
+// Undo: every change to the plan is saved here (up to 50 steps)
+var planHistory = [];
+
+function historyPush(state) {
+    if (planHistory[planHistory.length - 1] !== state) {
+        planHistory.push(state);
+        if (planHistory.length > 50) {
+            planHistory.shift();
+        }
+    }
+    $("#undo-btn").prop("disabled", planHistory.length < 2);
+}
+
+function undo() {
+    if (planHistory.length < 2) {
+        return;
+    }
+    planHistory.pop();
+    loadString(planHistory[planHistory.length - 1]);
+    if (typeof announce === "function") {
+        announce("Undone.");
     }
 }
 
 function loadTemplate() {
     let key = $("#template-select").val();
     if (!key) {
-        alert("Choose a template from the menu first.");
+        notify("Pick a template from the menu first.");
         return;
     }
     if (!defaults.states[key]) {
-        alert("That template didn't load. Refresh the page (Ctrl/Cmd+Shift+R) and try again.");
-        return;
-    }
-    if (!window.confirm("Replace your current schedule with this template? (Use Save/Load first to keep a copy.)")) {
+        notify("That template didn't load. Refresh the page and try again.");
         return;
     }
     loadJSON(defaults.states[key]);
+    notify("Filled in: " + $("#template-select option:selected").text() + ".", true);
 }

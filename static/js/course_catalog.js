@@ -26,6 +26,9 @@ $(function(){
                 }
 
                 onUpdate();
+                // Start undo history fresh after the page finishes loading
+                planHistory = [getString()];
+                $("#undo-btn").prop("disabled", true);
             });
         });
     });

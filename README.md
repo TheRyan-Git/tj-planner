@@ -42,7 +42,7 @@ What's new since the 2020 data:
 - Economics & Personal Finance
 - AP Physics
 - A 4th (*) science
-- CS by the end of 11th grade
+- CS before 11th grade
 
 The old "RS1 first" rule is gone, because RS1 no longer exists.
 

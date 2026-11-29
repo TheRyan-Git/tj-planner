@@ -20,8 +20,53 @@ function canPlace($box, course, $moving) {
     return contents.length === 1 && contents.hasClass("course--semester") && course.semester;
 }
 
+// Scroll the course list to a course, highlight it and open its description
+function revealInCatalog(id, openDescription) {
+    var entry = document.getElementById("entry-" + id);
+    var box = document.getElementById("catalog");
+    if (!entry || !box) {
+        return null;
+    }
+    if (entry.style.display === "none") {
+        clearFilter();
+    }
+    $(".catalog-match").removeClass("catalog-match");
+    $(entry).addClass("catalog-match");
+    if (openDescription) {
+        $("#desc-" + id).collapse("show");
+    }
+    box.scrollTop += entry.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+    return entry;
+}
+
+// Short message in the bottom bar; with undoable=true it offers Undo
+var notifyTimer;
+function notify(message, undoable) {
+    if (tapSelection) {
+        tapClear();
+    }
+    clearTimeout(notifyTimer);
+    $("#tap-text").text(message).removeClass("tap-problem");
+    $("#tap-remove, #tap-details").hide();
+    $("#tap-undo").toggle(!!undoable);
+    $("#tap-cancel").text("OK");
+    $("#tap-bar").addClass("show");
+    if (typeof announce === "function") {
+        announce(message + (undoable ? " Press Control Z to undo." : ""));
+    }
+    notifyTimer = setTimeout(function () {
+        if (!tapSelection) {
+            $("#tap-bar").removeClass("show");
+        }
+    }, 6000);
+}
+
 function tapSelect(course, $el, $highlight) {
+    clearTimeout(notifyTimer);
     tapClear();
+    $("#tap-undo").hide();
+    $("#tap-details").show();
+    $("#tap-cancel").text("Cancel");
     tapSelection = {course: course, $el: $el};
     $highlight.addClass("tap-selected");
     var targets = 0;
@@ -38,13 +83,17 @@ function tapSelect(course, $el, $highlight) {
     var why = $el ? $el.attr("data-why") : "";
     var problem = $el && $el.attr("data-status") && $el.attr("data-status") !== "OK";
     var msg = course.short_name + (problem ? ": " + why.replace(/\.$/, "") : "") +
-        (targets ? ". Tap a highlighted box to " + ($el ? "move it." : "place it.") : ". No free box (try showing summer/online rows).");
+        (targets ? ". Tap a highlighted box to " + ($el ? "move it." : "place it.") : ". No open box right now (show the summer/online rows for more).");
     $("#tap-text").text(msg).toggleClass("tap-problem", !!problem);
     if (typeof announce === "function") {
         announce(msg + ($el ? " Press Delete to remove." : ""));
     }
     $("#tap-remove").toggle(!!$el);
     $("#tap-bar").addClass("show");
+    // Desktop: the course list is beside the grid, so show this course's description there
+    if ($el && !window.matchMedia("(max-width: 991.98px)").matches) {
+        revealInCatalog(course.id, true);
+    }
     if ($el === null && window.matchMedia("(max-width: 991.98px)").matches) {
         document.getElementById("grid").scrollIntoView({behavior: "smooth", block: "start"});
     }
@@ -53,6 +102,7 @@ function tapSelect(course, $el, $highlight) {
 function tapClear() {
     tapSelection = null;
     $("#tap-text").removeClass("tap-problem");
+    $(".catalog-match").removeClass("catalog-match");
     $(".tap-selected").removeClass("tap-selected");
     $(".tap-target").removeClass("tap-target");
     $("#tap-bar").removeClass("show");
@@ -72,7 +122,7 @@ function tapRemove() {
         tapSelection.$el.remove();
         tapClear();
         onUpdate();
-        if (typeof announce === "function") { announce(name + " removed."); }
+        notify(name + " removed.", true);
         $box.trigger("focus");
     }
 }
@@ -97,6 +147,7 @@ function tapPlace($box) {
         announce(sel.course.short_name + " placed in " + boxLabel($box) + ". " + ($placed.attr("data-why") || ""));
     }
     $placed.trigger("focus");
+    notify(sel.course.short_name + (sel.$el ? " moved." : " added."), true);
 }
 
 $(function () {
@@ -136,7 +187,30 @@ $(function () {
         }
     });
 
-    $("#tap-cancel").on("click", tapClear);
+    $("#tap-cancel").on("click", function () {
+        tapClear();
+        $("#tap-bar").removeClass("show");
+    });
+    $("#tap-undo").on("click", function () {
+        undo();
+        $("#tap-bar").removeClass("show");
+    });
+    // Details: jump to the course's entry in the course list with its description open
+    $("#tap-details").on("click", function () {
+        if (!tapSelection) { return; }
+        var entry = revealInCatalog(tapSelection.course.id, true);
+        if (entry) {
+            entry.scrollIntoView({behavior: "smooth", block: "center"});
+            entry.focus({preventScroll: true});
+        }
+    });
+    $(document).on("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" &&
+            !$(e.target).is("input, textarea")) {
+            e.preventDefault();
+            undo();
+        }
+    });
     $("#tap-remove").on("click", tapRemove);
     $(document).on("keydown", function (e) {
         if (e.key === "Escape" && tapSelection) {

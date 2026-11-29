@@ -397,3 +397,42 @@ body.a11y-motion *::after {
         font-size: 0.68rem;
     }
 }
+
+/* Info-only icons (checkmarks, semester/summer symbols) show a tooltip on hover but
+   don't look clickable. Only the red X, which filters the list, looks like a button. */
+.course__status abbr[title],
+.catalog__entry__properties abbr[title] {
+    cursor: default;
+    text-decoration: none;
+    border-bottom: 0;
+}
+.course__status[role=button] {
+    cursor: pointer;
+    border-radius: 50%;
+}
+.course__status[role=button] abbr {
+    cursor: pointer;
+}
+.course__status[role=button]:hover i {
+    filter: drop-shadow(0 0 2px #c62828);
+}
+
+/* Course matched in the list after you select it */
+.catalog__entry.catalog-match {
+    outline: 3px solid #f0ad00;
+    background-color: #fff6d6;
+}
+
+#tap-bar .btn {
+    min-height: 32px;
+    white-space: nowrap;
+}
+@media (max-width: 991.98px) {
+    #tap-bar {
+        flex-wrap: wrap;
+    }
+    #tap-text {
+        flex-basis: 100%;
+        margin-bottom: 6px;
+    }
+}
