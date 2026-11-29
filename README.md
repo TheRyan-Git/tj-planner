@@ -2,8 +2,8 @@
 
 The **TJ Four Year Planner**, which used to live at `4yearplan.sites.tjhsst.edu`, updated for the **2026-27** TJHSST course offerings and brought back online as a static site on GitHub Pages.
 
-It looks and works the same as the original by [Daniel Fu (greenturtle1134)](https://github.com/greenturtle1134/tj-planner):
 Access it the planner here through [GitHub Pages under Ryan Ke (TheRyan-Git)](https://theryan-git.github.io/tj-planner/)
+It looks and works the same as the original by [Daniel Fu (greenturtle1134)](https://github.com/greenturtle1134/tj-planner):
 
 - Drag courses from the catalog into the Freshman–Senior grid.
 - Check prerequisites with the green, orange and red icons.
