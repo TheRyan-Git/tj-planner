@@ -250,6 +250,17 @@
                     </div>
                     {% endfor %}
                 </div>
+                <div class="input-group w-100 pt-2">
+                    <select id="template-select" class="custom-select" aria-label="Standard schedule templates">
+                        <option value="" selected disabled>Start from a template...</option>
+                        {% for key, name in templates %}
+                        <option value="{{ key }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-primary" type="button" onclick="loadTemplate()">Fill in</button>
+                    </div>
+                </div>
                 <div class="w-100 d-flex flex-row py-2">
                     <button class="btn btn-primary flex-fill mr-1" type="button" data-toggle="modal" data-target="#exportModal" aria-expanded="false" aria-controls="exportModal">
                         Export
@@ -390,6 +401,8 @@
                     <li><b>4th Science</b> - one science marked with an asterisk on the selection sheet (AP Biology, AP Chemistry, AP Physics 2 or AP Environmental Science).</li>
                 </ul>
                 <p>Paired humanities courses (HUM I-III) are corequisites: a paired course shows a red X until its partner is in the same year.</p>
+                <h5>Templates</h5>
+                <p>Pick a standard schedule from "Start from a template..." (above the Export button) and click "Fill in" to replace your grid with it, including the middle school courses it assumes. Then change whatever you like. Save your current plan with Save/Load first if you want to keep it.</p>
                 <h5>Research Labs</h5>
                 <p>Every TJ student takes one Senior Research Lab or the Research Practicum in 12th grade; this period has already been marked. Tick "Mentorship?" if you are in the Research Practicum / Mentorship program.</p>
                 <p>Research lab availability is displayed as "Qualified" if you have met the requirements, and "Recommended" if you have also taken the recommended courses for that lab. Make sure you qualify for the lab you want!</p>
@@ -398,7 +411,7 @@
                 <p><b>4 Math credits</b> - Not including Algebra 1. You must also take math every year at TJ.</p>
                 <p><b>AP Calculus AB or BC</b> - Every TJ student's math sequence must reach AP Calculus.</p>
                 <p><b>4th social studies credit</b> - On top of World History 2, US/VA History and US/VA Government. This must be AP Human Geography or one of the TJ courses that "satisfy World History 1" (African American History, Ancient &amp; Classical Civilizations, History of Science, or the semester electives like Law and Society). Other AP social studies courses don't count.</p>
-                <p><b>3 years of a language</b> - Three levels of the <strong>same</strong> language. FCPS allows 2 years of 2 languages but <strong>TJ does not</strong>. Middle school years count!</p>
+                <p><b>3 years of a language (or 2+2)</b> - Three levels of one language, or two levels each of two different languages. Middle school years count!</p>
                 <p><b>2 PE credits</b> - Health and PE 9 and 10.</p>
                 <p><b>Economics &amp; Personal Finance</b> - Usually taken through Online Campus (school day), or as the Self-Directed EPF 8th course ($) in 9th-11th grade. AP Macro/Micro also fills this requirement.</p>
                 <p><b>AP Physics 1 or C</b> - The physics requirement on the {{ school_year }} sheet.</p>

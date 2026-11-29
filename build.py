@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.0.0"  # bump when you publish a new data year or feature
+VERSION = "2.1.0"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -45,7 +45,7 @@ REQUIREMENTS = [
     ("math", "4 Math credits", 4),
     ("calc", "AP Calculus", 1),
     ("history", "4th social studies", 1),
-    ("lang", "3 years of a language", 3),
+    ("lang", "3 yrs of a language (or 2+2)", 3),
     ("pe", "2 PE credits", 2),
     ("econ", "Econ & Personal Finance", 1),
     ("physics", "AP Physics", 1),
@@ -94,6 +94,66 @@ HINTS = [  # grey text in empty boxes where students choose between options
     {"text": "Government", "row": 2, "col": 4},
     {"text": "4th Science", "row": 3, "col": 4},
 ]
+
+
+# Standard schedules for the "Start from a template..." menu.
+# Each year maps period (1-7) -> course code, or a list of two semester codes.
+# "summer" = summer before that year, "online" = Online Campus / 8th course.
+# Period 5 of senior year is the Senior Research Lab (leave it empty).
+# ms = middle school credit: math = how many of Geometry, Algebra 2, Precalc; lang/lang_lvl.
+TEMPLATES = {
+    "standard": dict(
+        name="Standard: Precalc AB → Calc AB, AP Physics 1",
+        ms=dict(math="1", lang="french", lang_lvl="2"),
+        years=[
+            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3135TM", 6: "513000", 7: "3184T1"},
+            {1: "114036", 2: "222136", 3: "441036", 4: "740500", 5: "316005", 6: "318561", 7: "2219T1",
+             "online": "6120SD"},
+            {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317004", 5: "319204", 6: ["8478TJ", "8446TJ"], 7: "290204"},
+            {1: "116036", 2: "244036", 3: "4370TJ", 4: "317707", 6: ["919332", "919432"], 7: "280404"},
+        ]),
+    "accelerated": dict(
+        name="Accelerated STEM: Calc BC in 10th, AP Physics C, Multivariable",
+        ms=dict(math="2", lang="spanish", lang_lvl="2"),
+        years=[
+            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3160TN", 6: "553000", 7: "3184T1"},
+            {1: "982003", 2: "234003", 3: "441036", 4: "740500", 5: "317704", 6: "318561", 7: "221204",
+             "online": "6120SD"},
+            {1: "119662", 2: "231905", 3: "4570TJ", 4: ["3178DE", "3198DE"], 5: "4470TJ", 6: ["319966", "319967"],
+             7: ["3199T6", "3199T7"]},
+            {1: "119505", 2: "244506", 3: "4520T9", 4: ["3178D2", "317862"], 6: ["3199J1", "3199J2"], 7: "922604"},
+        ]),
+    "humanities": dict(
+        name="Humanities (HUM I-III teamed), Calc AB, 4 years of Latin",
+        ms=dict(math="1", lang="latin", lang_lvl="1"),
+        years=[
+            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3135TM", 6: "532000", 7: "3184T1",
+             "online": "6120SD"},
+            {1: "982003", 2: "234003", 3: "441036", 4: "740500", 5: "316005", 6: "533000", 7: "221204"},
+            {1: "119662", 2: "231905", 3: "4573TJ", 4: "317004", 5: "5340DE", 6: ["2420T1", "2900T1"], 7: "290204"},
+            {1: "119505", 2: "244506", 3: "427004", 4: "319204", 6: "537004", 7: "143000"},
+        ]),
+    "life_science": dict(
+        name="Life science: DNA Science, AP Bio/Chem, Biotech lab",
+        ms=dict(math="1", lang="chinese", lang_lvl="1"),
+        years=[
+            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3135TM", 6: "582000", 7: "3184T1"},
+            {1: "114036", 2: "222136", 3: "441036", 4: "740500", 5: "316005", 6: "583000", 7: ["4320T6", "4320T7"],
+             "online": "6120SD"},
+            {1: "1150T1", 2: "231904", 3: "4573TJ", 4: "317004", 5: "4470TJ", 6: ["4320T8", "4320T1"], 7: "2996T1"},
+            {1: "116036", 2: "244504", 3: "4370TJ", 4: "319204", 6: "4420T6", 7: "290204"},
+        ]),
+    "two_languages": dict(
+        name="Two languages (2 + 2): Precalc AB → Calc AB",
+        ms=dict(math="1", lang="german", lang_lvl="1"),
+        years=[
+            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3135TM", 6: "522000", 7: "3184T1"},
+            {1: "114036", 2: "222136", 3: "441036", 4: "740500", 5: "316005", 6: "551000", 7: "2219T1",
+             "online": "6120SD"},
+            {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317004", 5: "552000", 6: "318561", 7: ["9828J1", "9828T2"]},
+            {1: "116036", 2: "244036", 3: "427004", 4: "319204", 6: "290204", 7: "922604"},
+        ]),
+}
 
 
 # --------------------------------------------------------------------------- course table
@@ -321,19 +381,41 @@ def convert_labs(courses):
     return labs
 
 
-def defaults():
+def defaults(planner_courses):
     def year(y):
         boxes = [[] for _ in range(9)]
         for box, code in MINIMAL.get(y, {}).items():
             boxes[box] = [code]
         return boxes
-    return {
-        "states": {"minimal": {
-            "settings": {"math": "0", "lang": "none", "lang_lvl": None, "epf": False, "mentorship": False},
-            "courses": [year(y) for y in range(4)],
-        }},
-        "hints": HINTS,
-    }
+
+    def template_years(key, t):
+        out = []
+        for y, spec in enumerate(t["years"]):
+            boxes = [[] for _ in range(9)]
+            for box, val in spec.items():
+                idx = {"summer": 0, "online": 8}.get(box, box)
+                codes = val if isinstance(val, list) else [val]
+                for code in codes:
+                    if code not in planner_courses:
+                        sys.exit(f"template {key}: unknown course {code}")
+                if len(codes) == 2 and not all(planner_courses[c]["semester"] for c in codes):
+                    sys.exit(f"template {key}: two courses in one period must both be semester courses")
+                if y == 3 and idx == 5:
+                    sys.exit(f"template {key}: senior period 5 is the research lab")
+                boxes[idx] = codes
+            out.append(boxes)
+        return out
+
+    states = {"minimal": {
+        "settings": {"math": "0", "lang": "none", "lang_lvl": None, "epf": False, "mentorship": False},
+        "courses": [year(y) for y in range(4)],
+    }}
+    for key, t in TEMPLATES.items():
+        states[key] = {
+            "settings": {**t["ms"], "epf": False, "mentorship": False},
+            "courses": template_years(key, t),
+        }
+    return {"states": states, "hints": HINTS}
 
 
 # --------------------------------------------------------------------------- render
@@ -380,14 +462,14 @@ def main():
     clean = {k: {kk: vv for kk, vv in v.items() if kk not in ("ap_class", "category_class")} for k, v in planner_courses.items()}
     (data_dir / "courses.json").write_text(json.dumps(clean, indent=1, ensure_ascii=False))
     (data_dir / "labs.json").write_text(json.dumps(labs, indent=1, ensure_ascii=False))
-    (data_dir / "defaults.json").write_text(json.dumps(defaults(), indent=1))
+    (data_dir / "defaults.json").write_text(json.dumps(defaults(planner_courses), indent=1))
 
     version, version_url = git_version()
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True)
     html = env.get_template("index.html").render(
         categories=info["categories"], categorized=categorized, courses=planner_courses, labs=labs,
         kebab=kebab, info=info, version=version, version_url=version_url, requirements=REQUIREMENTS,
-        scripts=SCRIPTS, school_year=SCHOOL_YEAR, maintainer=MAINTAINER, repo_url=REPO_URL, site_url=SITE_URL,
+        scripts=SCRIPTS, templates=[(k, t["name"]) for k, t in TEMPLATES.items()], school_year=SCHOOL_YEAR, maintainer=MAINTAINER, repo_url=REPO_URL, site_url=SITE_URL,
     )
     (OUT / "index.html").write_text(html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("")

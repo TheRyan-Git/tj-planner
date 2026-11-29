@@ -101,3 +101,14 @@ function autosave() {
         localStorage.setItem("autosaved-2026-27", getString());
     }
 }
+
+function loadTemplate() {
+    let key = $("#template-select").val();
+    if (!key || !defaults.states[key]) {
+        return;
+    }
+    if (!window.confirm("Replace your current schedule with this template? (Use Save/Load first to keep a copy.)")) {
+        return;
+    }
+    loadJSON(defaults.states[key]);
+}

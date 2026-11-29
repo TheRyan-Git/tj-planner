@@ -57,11 +57,16 @@ function validate(grid, ms_courses) {
             }
         }
     });
+    // 3 years of one language, or 2 years each of two languages
     let max = 0;
+    let twoYear = 0;
     for (language in state.languages) {
         max = Math.max(max, state.languages[language]);
+        if (state.languages[language] >= 2) {
+            twoYear += 1;
+        }
     }
-    grad.lang = max;
+    grad.lang = (max < 3 && twoYear >= 2) ? 3 : max;
 
     return {
         validity: state.validity,
