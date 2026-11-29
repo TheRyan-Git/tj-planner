@@ -29,6 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
+VERSION = "2.0.0"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -344,8 +345,8 @@ def git_version():
             return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
         except (subprocess.CalledProcessError, FileNotFoundError):
             return ""
-    name = run("describe", "--tags", "--always") or "dev"
     commit = run("rev-parse", "HEAD")
+    name = f"{VERSION}+{commit[:7]}" if commit else VERSION
     return name, (f"{REPO_URL}/commit/{commit}" if commit else REPO_URL)
 
 
