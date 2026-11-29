@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.1.0"  # bump when you publish a new data year or feature
+VERSION = "2.1.1"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -45,7 +45,7 @@ REQUIREMENTS = [
     ("math", "4 Math credits", 4),
     ("calc", "AP Calculus", 1),
     ("history", "4th social studies", 1),
-    ("lang", "3 yrs of a language (or 2+2)", 3),
+    ("lang", "3 years of a language", 3),
     ("pe", "2 PE credits", 2),
     ("econ", "Econ & Personal Finance", 1),
     ("physics", "AP Physics", 1),
@@ -142,16 +142,6 @@ TEMPLATES = {
              "online": "6120SD"},
             {1: "1150T1", 2: "231904", 3: "4573TJ", 4: "317004", 5: "4470TJ", 6: ["4320T8", "4320T1"], 7: "2996T1"},
             {1: "116036", 2: "244504", 3: "4370TJ", 4: "319204", 6: "4420T6", 7: "290204"},
-        ]),
-    "two_languages": dict(
-        name="Two languages (2 + 2): Precalc AB → Calc AB",
-        ms=dict(math="1", lang="german", lang_lvl="1"),
-        years=[
-            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3135TM", 6: "522000", 7: "3184T1"},
-            {1: "114036", 2: "222136", 3: "441036", 4: "740500", 5: "316005", 6: "551000", 7: "2219T1",
-             "online": "6120SD"},
-            {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317004", 5: "552000", 6: "318561", 7: ["9828J1", "9828T2"]},
-            {1: "116036", 2: "244036", 3: "427004", 4: "319204", 6: "290204", 7: "922604"},
         ]),
 }
 
