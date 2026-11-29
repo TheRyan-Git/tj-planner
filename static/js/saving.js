@@ -30,6 +30,9 @@ function getJSON() {
 }
 
 function loadJSON(saved) {
+    if (typeof tapClear === "function") {
+        tapClear();
+    }
     setSettings(saved.settings);
     setCourses(saved.courses);
     onUpdate();

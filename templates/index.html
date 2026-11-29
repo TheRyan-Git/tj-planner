@@ -30,12 +30,12 @@
 </head>
 
 <body>
-    <div class="container-fluid d-flex flex-column" style="height:calc(100vh - 9px);">
+    <div id="page" class="container-fluid d-flex flex-column" style="height:calc(100vh - 9px);">
         <div class="row">
             <h1 class="m-auto p-2" style="text-align: center">TJ Four Year Planner</h1>
         </div>
         <div class="row"><p class="m-auto">By Daniel Fu | updated for {{ school_year }} by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a> | version <a href="{{ version_url }}">{{ version }}</a> | <a href="#helpModal" data-toggle="modal" data-target="#helpModal">How to use</a></p></div>
-        <div class="row" style="height:calc(100% - 88px)"> <!--Irritatingly, flex seems to refuse to work on these, so I'll just have to force their heights.-->
+        <div id="main-row" class="row" style="height:calc(100% - 88px)"> <!--Irritatingly, flex seems to refuse to work on these, so I'll just have to force their heights.-->
             <div id="catalog__sidebar" class="col-md-3 h-100 d-flex flex-column align-items-stretch" ondragover="allowDrop(event)"
                 ondrop="toss(event)">
                 <h2 class="m-auto p-2">Courses:</h2>
@@ -129,8 +129,8 @@
                     </button>
                 </div>
             </div>
-            <div class="col-lg-5 col-md-9 col-12 h-100 p-2 d-flex flex-column">
-                <div id="template-bar" class="input-group m-2 flex-shrink-0">
+            <div id="grid-col" class="col-lg-5 col-md-9 col-12 h-100 p-2 d-flex flex-column">
+                <div id="template-bar" class="input-group m-2 flex-shrink-0 flex-wrap">
                     <div class="input-group-prepend">
                         <label class="input-group-text" for="template-select"><i class="fas fa-magic mr-1"></i>Template</label>
                     </div>
@@ -184,13 +184,13 @@
                     </tr>
                 </table>
             </div>
-            <div class="col-lg-4 h-100 d-flex flex-column">
+            <div id="side-col" class="col-lg-4 h-100 d-flex flex-column">
                 <h2 class="m-auto p-2">Senior labs:</h2>
                 <div class="m-auto">
                         Mentorship?
                         <input type="checkbox" class="form-check form-check-inline" id="mentorshipCheck" onchange="updateMentorship()">
                 </div>
-                <div class="overflow-auto">
+                <div id="lab-scroll" class="overflow-auto">
                     <table id="lab-list" class="table table-hover">
                         <thead>
                             <tr>
@@ -423,6 +423,7 @@
             <div class="modal-body">
                 <p><strong>Notice: THIS IS AN UNOFFICIAL PLANNER!</strong> It is not endorsed or verified by Thomas Jefferson High School or FCPS, and is provided as-is. Check with your counselor for any questions. There may be bugs - please don't sue me.</p>
                 <h5>Courses</h5>
+                <p><b>On a phone or tablet:</b> tap a course, then tap a highlighted box to place it. Tap a placed course to move it (tap a new box) or remove it.</p>
                 <p>Drag courses from the list on the right into the grid. To delete a course, drag it from the grid back to the list. Hover over any symbol for details.</p>
                 <p>Semester (half-year) courses are marked by being half as tall as a normal one. You can fit two semester courses in one box.</p>
                 <p>Click the "Enter middle school courses..." button to record middle school courses you have taken that are eligable for credit in high school. (That means math and world languages.)</p>
@@ -483,6 +484,11 @@
             </div>
           </div>
         </div>
+    </div>
+    <div id="tap-bar" class="shadow" role="status" aria-live="polite">
+        <span id="tap-text"></span>
+        <button id="tap-remove" type="button" class="btn btn-sm btn-danger ml-2">Remove</button>
+        <button id="tap-cancel" type="button" class="btn btn-sm btn-light ml-1">Cancel</button>
     </div>
 </body>
 
