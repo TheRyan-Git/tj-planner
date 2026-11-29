@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""Build the static TJ Four Year Planner site into _site/.
+
+    python3 build.py            # builds _site/
+    python3 -m http.server -d _site 8000
+
+Steps:
+  1. Read the human-edited course table data/courses.src.txt (validated: unique codes,
+     prerequisites that point at real courses).
+  2. Convert it to the data format the planner's JavaScript uses
+     (static/data/courses.json, labs.json, defaults.json).
+  3. Render templates/index.html with Jinja2 and copy static/ next to it.
+
+No server is needed at runtime, so the site can be hosted on GitHub Pages.
+"""
+import itertools
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+from jinja2 import Environment, FileSystemLoader
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "data" / "courses.src.txt"
+OUT = ROOT / "_site"
+
+SCHOOL_YEAR = "2026-27"
+MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
+REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
+SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
+
+# Script load order matches the original asset bundle (plain .js first, then the former .coffee files).
+SCRIPTS = [
+    "constants.js", "course_catalog.js", "gui.js", "interactivity.js", "prerequisites.js", "saving.js",
+    "grad_requirements.js", "navigation.js", "placeholder.js", "postload.js", "sort_labs.js",
+]
+
+# (id, label, number of boxes). Logic lives in static/js/grad_requirements.js and prerequisites.js.
+REQUIREMENTS = [
+    ("math", "4 Math credits", 4),
+    ("calc", "AP Calculus", 1),
+    ("history", "4th social studies", 1),
+    ("lang", "3 years of a language", 3),
+    ("pe", "2 PE credits", 2),
+    ("econ", "Econ & Personal Finance", 1),
+    ("physics", "AP Physics", 1),
+    ("sci4", "4th (*) science", 1),
+    ("cs", "CS by end of 11th grade", 1),
+]
+
+DEPT_ORDER = [
+    "English", "Social Studies", "Mathematics", "Science", "Computer Science",
+    "Technology & Engineering", "World Languages", "Senior Research",
+    "Health & PE", "Fine Arts", "General", "Online Campus",
+]
+LEVELS = {"std", "hn", "ap", "post", "de", "av"}
+
+# Courses TJ accepts from summer school (TJ Summer School Policy): HPE and EPF.
+SUMMER_OK = {"730000", "740500", "612097", "6120SD"}
+
+# Senior research labs: prerequisites ("prereqs", any one group) and recommended courses
+# ("recommended", any one group). Carried over from the original planner's lab data and
+# mapped to 2026-27 course codes; check https://tjhsst.fcps.edu for the current lab pages.
+LAB_INFO = {
+    "3199R1": dict(prereqs=[["318561"]], recommended=[["3199J1"], ["3199J2"]]),
+    "3199T3": dict(prereqs=[["318561"]], recommended=[["319966"], ["319916"], ["3199T6"]]),
+    "4260T2": dict(prereqs=[], recommended=[["4260T4"], ["4260T5"]]),
+    "4320T3": dict(prereqs=[["4320T6"]], recommended=[["4320T7"], ["4470TJ"]]),
+    "4320T5": dict(prereqs=[["4370TJ"], ["4320T8"]], recommended=[["317704"], ["319966"], ["9826T8"]]),
+    "4420T2": dict(prereqs=[["4470TJ"]], recommended=[["4420T6"], ["4370TJ"], ["4570TJ"], ["317704"]]),
+    "4520T4": dict(prereqs=[["4570TJ"], ["4575TJ"]], recommended=[["4520T9"], ["319862"]]),
+    "4610T1": dict(prereqs=[], recommended=[["4320T6"], ["9828T8"], ["8478TJ"], ["4470TJ"], ["4320TT"]]),
+    "9826R4": dict(prereqs=[], recommended=[["9828J1"], ["8478TJ"], ["9826T8"], ["9828T8"]]),
+    "9828R4": dict(prereqs=[], recommended=[]),
+}
+
+# Starting grid: courses[year][box], box 0 = summer, 1-7 = periods, 8 = online.
+MINIMAL = {
+    0: {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000"},   # English 9, Biology, Design & Tech, HPE 9 (IBET year)
+    1: {3: "441036", 4: "740500"},                             # Chemistry 1 HN, HPE 10
+}
+HINTS = [  # grey text in empty boxes where students choose between options
+    {"text": "English 10", "row": 1, "col": 2},
+    {"text": "World History", "row": 2, "col": 2},
+    {"text": "English 11", "row": 1, "col": 3},
+    {"text": "US History", "row": 2, "col": 3},
+    {"text": "Physics", "row": 3, "col": 3},
+    {"text": "English 12", "row": 1, "col": 4},
+    {"text": "Government", "row": 2, "col": 4},
+    {"text": "4th Science", "row": 3, "col": 4},
+]
+
+
+# --------------------------------------------------------------------------- course table
+
+
+def parse_grades(text):
+    if "-" in text:
+        lo, hi = (int(x) for x in text.split("-"))
+        return list(range(lo, hi + 1))
+    return [int(text)]
+
+
+def parse_req(text):
+    """'A,B;C' -> [['A','B'],['C']]  (AND of OR-groups)."""
+    text = text.strip()
+    if not text:
+        return []
+    return [[t.strip() for t in grp.split(",") if t.strip()] for grp in text.split(";")]
+
+
+def lang_rows(line):
+    _, rest = line.split(None, 1)
+    parts = [p.strip() for p in rest.split("|")]
+    lang = parts[0]
+
+    def toks(text):
+        out = []
+        for t in text.split():
+            code, _, name = t.partition(":")
+            out.append((code, name.replace("_", " ")))
+        return out
+
+    core = parts[1].split()
+    upper = toks(parts[2]) if len(parts) > 2 else []
+    aps = toks(parts[3]) if len(parts) > 3 else []
+    out = []
+    for lvl, code in enumerate(core, start=1):
+        if code == "-":
+            out.append(dict(code=f"MS{lang[:3].upper()}{lvl}", name=f"{lang} {lvl} (taken before TJ)",
+                            dept="World Languages", grades=[7, 8], sem=False, level="std", prereq=[], coreq=[],
+                            tags=["lang", "pre"], lang=lang, langLevel=lvl,
+                            note="Not offered in-building at TJ; used for middle school credit."))
+            continue
+        out.append(dict(code=code, name=f"{lang} {lvl}", dept="World Languages", grades=[9, 10, 11, 12],
+                        sem=False, level="std", prereq=[] if lvl == 1 else [[f"lang:{lang}:{lvl - 1}"]],
+                        coreq=[], tags=["lang"], lang=lang, langLevel=lvl, note=""))
+    nxt = 4
+    for code, name in upper:
+        if code.endswith("60"):
+            out.append(dict(code=code, name=f"{lang} for Careers HN", dept="World Languages", grades=[10, 11, 12],
+                            sem=False, level="hn", prereq=[[f"lang:{lang}:3"]], coreq=[], tags=["lang"],
+                            lang=lang, langLevel=4, note="Level-4 alternative to the standard level 4 course."))
+            continue
+        lvl, nxt = nxt, nxt + 1
+        out.append(dict(code=code, name=name or f"{lang} {lvl} HN", dept="World Languages", grades=[10, 11, 12],
+                        sem=False, level="de" if "DE" in (name or "") else "hn",
+                        prereq=[[f"lang:{lang}:{lvl - 1}"]], coreq=[], tags=["lang"], lang=lang, langLevel=lvl,
+                        note=""))
+    for code, name in aps:
+        prereq = [[f"lang:{lang}:4"]]
+        if "Literature" in name:
+            prereq = [[c for c, n in aps if "Language" in n]]
+        out.append(dict(code=code, name=name, dept="World Languages", grades=[10, 11, 12], sem=False,
+                        level="ap", prereq=prereq, coreq=[], tags=["lang"], lang=lang, langLevel=6, note=""))
+    return out
+
+
+def load_courses():
+    courses = []
+    for n, raw in enumerate(SRC.read_text(encoding="utf-8").splitlines(), start=1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("@lang"):
+            courses.extend(lang_rows(line))
+            continue
+        cols = [c.strip() for c in line.split("|")]
+        if len(cols) != 10:
+            sys.exit(f"{SRC.name}:{n}: expected 10 columns, got {len(cols)}")
+        code, name, dept, grades, length, level, prereq, coreq, tags, note = cols
+        if level not in LEVELS:
+            sys.exit(f"{SRC.name}:{n}: unknown level {level!r}")
+        if length not in ("Y", "S"):
+            sys.exit(f"{SRC.name}:{n}: len must be Y or S")
+        if dept not in DEPT_ORDER:
+            sys.exit(f"{SRC.name}:{n}: unknown department {dept!r}")
+        tag_list, lang, lang_level = [], None, None
+        for t in tags.split():
+            if t.startswith("lang="):
+                lang, lvl = t[5:].split(":")
+                lang_level = 6 if lvl == "AP" else int(lvl)
+                tag_list.append("lang")
+            else:
+                tag_list.append(t)
+        c = dict(code=code, name=name, dept=dept, grades=parse_grades(grades), sem=(length == "S"), level=level,
+                 prereq=parse_req(prereq), coreq=parse_req(coreq), tags=tag_list, note=note)
+        if lang:
+            c["lang"], c["langLevel"] = lang, lang_level
+        courses.append(c)
+
+    codes = [c["code"] for c in courses]
+    dupes = sorted({c for c in codes if codes.count(c) > 1})
+    if dupes:
+        sys.exit(f"duplicate course codes: {dupes}")
+    if any(c.startswith("+") for c in codes):
+        sys.exit("course codes may not start with '+' (used to mark corequisites)")
+    known = set(codes)
+    langs = {(c.get("lang"), c.get("langLevel")) for c in courses if c.get("lang")}
+    for c in courses:
+        for grp in c["prereq"] + c["coreq"]:
+            for tok in grp:
+                if tok.startswith("lang:"):
+                    _, lang, lvl = tok.split(":")
+                    if (lang, int(lvl)) not in langs:
+                        sys.exit(f"{c['code']}: no course for {tok}")
+                elif tok not in known:
+                    sys.exit(f"{c['code']}: prerequisite {tok} is not a known course code")
+    return courses
+
+
+# --------------------------------------------------------------------------- conversion
+
+
+def expand_token(tok, courses, self_code=None):
+    """A token becomes the list of course codes that satisfy it."""
+    if tok.startswith("lang:"):
+        _, lang, lvl = tok.split(":")
+        return [c["code"] for c in courses
+                if c.get("lang") == lang and c["langLevel"] >= int(lvl) and c["code"] != self_code]
+    return [tok]
+
+
+def to_dnf(prereq, coreq, courses, keep, self_code=None):
+    """AND-of-OR groups -> the planner's OR-of-AND lists. Corequisites get a '+' prefix.
+    Codes not in `keep` (e.g. senior labs, which aren't draggable courses) are dropped."""
+    groups = [[code for tok in g for code in expand_token(tok, courses, self_code) if code in keep] for g in prereq]
+    groups += [["+" + code for tok in g for code in expand_token(tok, courses, self_code) if code in keep] for g in coreq]
+    groups = [g for g in groups if g]
+    if not groups:
+        return []
+    return [list(combo) for combo in itertools.product(*groups)]
+
+
+def describe(expr, by_code, coreq=False):
+    def tok_name(tok):
+        if tok.startswith("lang:"):
+            _, lang, lvl = tok.split(":")
+            return f"{lang} {lvl}"
+        return f"{by_code[tok]['name']} ({tok})"
+    parts = [" or ".join(tok_name(t) for t in g) for g in expr]
+    text = "; and ".join(parts)
+    return f"{text} (may be taken at the same time)" if (coreq and text) else text
+
+
+WEIGHT = {"std": 0.0, "hn": 0.5, "ap": 1.0, "post": 1.0, "de": 1.0, "av": 1.0}
+
+
+def ap_class(c):
+    if c["level"] == "ap":
+        return "ap"
+    if c["level"] in ("post", "av") or (c["level"] == "de" and c["dept"] == "Mathematics"):
+        return "post"
+    return "pre"
+
+
+def convert(courses):
+    by_code = {c["code"]: c for c in courses}
+    keep = {c["code"] for c in courses if c["code"] != "MSALG1" and c["dept"] != "Senior Research"}
+    out = {}
+    for c in courses:
+        if c["code"] not in keep:
+            continue
+        prereq_text = describe(c["prereq"], by_code)
+        coreq_text = describe(c["coreq"], by_code, coreq=True)
+        online_only = c["dept"] == "Online Campus" or "online" in c["tags"] or "eighth" in c["tags"]
+        desc = c.get("note") or ""
+        if "tuition" in c["tags"] and "tuition" not in desc.lower() and "$" not in desc:
+            desc = (desc + " Tuition applies.").strip()
+        out[c["code"]] = {
+            "id": c["code"],
+            "num": c["code"],
+            "full_name": c["name"] + (" (semester)" if c["sem"] else ""),
+            "short_name": c["name"],
+            "category": c["dept"],
+            "ap": ap_class(c),
+            "weight": WEIGHT[c["level"]],
+            "semester": c["sem"],
+            "availability": [g in c["grades"] for g in (9, 10, 11, 12)],
+            "grades": [str(g) for g in c["grades"] if g >= 9] or ["middle school"],
+            "prereq_string": "; and ".join(x for x in (prereq_text, coreq_text) if x),
+            "prereqs": to_dnf(c["prereq"], c["coreq"], courses, keep, c["code"]),
+            "equivalent": c["code"],
+            "summer": c["code"] in SUMMER_OK,
+            "online": False,
+            "online_only": online_only,
+            "skiptest": False,
+            "approval": False,
+            "description": desc or f"See the FCPS Course Catalog for the full description of {c['name']}.",
+            "tags": c["tags"],
+            "hidden": "pre" in c["tags"],
+            **({"lang": c["lang"]} if c.get("lang") else {}),
+        }
+    return out
+
+
+def convert_labs(courses):
+    by_code = {c["code"]: c for c in courses}
+    labs = {}
+    for c in courses:
+        if c["dept"] != "Senior Research":
+            continue
+        info = LAB_INFO.get(c["code"], dict(prereqs=[], recommended=[]))
+        labs[c["code"]] = {
+            "num": c["code"],
+            "full_name": c["name"].replace(" TJ AV", ""),
+            "short_name": c["name"].replace(" TJ AV", ""),
+            "prereqs": info["prereqs"],
+            "recommended": info["recommended"],
+            "description": c.get("note", ""),
+        }
+        for grp in info["prereqs"] + info["recommended"]:
+            for code in grp:
+                if code not in by_code:
+                    sys.exit(f"lab {c['code']}: unknown course {code}")
+    return labs
+
+
+def defaults():
+    def year(y):
+        boxes = [[] for _ in range(9)]
+        for box, code in MINIMAL.get(y, {}).items():
+            boxes[box] = [code]
+        return boxes
+    return {
+        "states": {"minimal": {
+            "settings": {"math": "0", "lang": "none", "lang_lvl": None, "epf": False, "mentorship": False},
+            "courses": [year(y) for y in range(4)],
+        }},
+        "hints": HINTS,
+    }
+
+
+# --------------------------------------------------------------------------- render
+
+
+def git_version():
+    def run(*args):
+        try:
+            return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            return ""
+    name = run("describe", "--tags", "--always") or "dev"
+    commit = run("rev-parse", "HEAD")
+    return name, (f"{REPO_URL}/commit/{commit}" if commit else REPO_URL)
+
+
+def kebab(string):
+    return string.lower().replace(" ", "-")
+
+
+def main():
+    courses = load_courses()
+    planner_courses = convert(courses)
+    labs = convert_labs(courses)
+    info = yaml.safe_load((ROOT / "info.yml").read_text())
+
+    for cat in {c["category"] for c in planner_courses.values()}:
+        if cat not in info["categories"]:
+            sys.exit(f"category {cat!r} is missing from info.yml")
+
+    categorized = []
+    for category in info["categories"]:
+        items = [c for c in planner_courses.values() if c["category"] == category and not c["hidden"]]
+        for c in items:
+            c["ap_class"] = {"ap": "course--ap", "post": "course--post-ap"}.get(c["ap"], "pre-ap")
+            c["category_class"] = "course--" + kebab(category)
+        categorized.append((category, items))
+
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(ROOT / "static", OUT / "static")
+    data_dir = OUT / "static" / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    clean = {k: {kk: vv for kk, vv in v.items() if kk not in ("ap_class", "category_class")} for k, v in planner_courses.items()}
+    (data_dir / "courses.json").write_text(json.dumps(clean, indent=1, ensure_ascii=False))
+    (data_dir / "labs.json").write_text(json.dumps(labs, indent=1, ensure_ascii=False))
+    (data_dir / "defaults.json").write_text(json.dumps(defaults(), indent=1))
+
+    version, version_url = git_version()
+    env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True)
+    html = env.get_template("index.html").render(
+        categories=info["categories"], categorized=categorized, courses=planner_courses, labs=labs,
+        kebab=kebab, info=info, version=version, version_url=version_url, requirements=REQUIREMENTS,
+        scripts=SCRIPTS, school_year=SCHOOL_YEAR, maintainer=MAINTAINER, repo_url=REPO_URL, site_url=SITE_URL,
+    )
+    (OUT / "index.html").write_text(html, encoding="utf-8")
+    (OUT / ".nojekyll").write_text("")
+    print(f"built {OUT.relative_to(ROOT)}/: {len(planner_courses)} courses, {len(labs)} labs, version {version}")
+
+
+if __name__ == "__main__":
+    main()

@@ -16,45 +16,29 @@ function validate(grid, ms_courses) {
         index: 0
     };
 
+    // state.past    = courses finished BEFORE the box being checked (prerequisites must be here)
+    // state.present = the same, plus everything in the current term (corequisites may be here)
     for(location.year = 0; location.year<4; location.year++) {
         let year_results = [];
         let year = grid[location.year];
 
-        // The summer stuff
-        for(course of year[0]){
-            state.past.add(course);
-        }
+        // Summer (the summer row of a year is the summer *before* that year)
+        addAll(state.present, state.present_equiv, [year[0]]);
         location.index = 0;
         year_results.push(checkBox(year[0], state, location));
-        for(course of year[0]){
-            state.present.add(course);
-            state.present_equiv.add(courses[course].equivalent); // TODO: make equivalent optional
-        }
+        addAll(state.past, state.past_equiv, [year[0]]);
 
         // The main courses + online
-        for(let i = 1; i<9; i++){
-            for(course of year[i]){
-                state.past.add(course);
-                state.past_equiv.add(courses[course].equivalent); // TODO: make equivalent optional
-            }
-        }
+        let main = year.slice(1, 9);
+        addAll(state.present, state.present_equiv, main);
         if (location.year === 3) {
             state.labs = checkLabs(state);
         }
         for(location.index = 1; location.index < 9; location.index++){
             year_results.push(checkBox(year[location.index], state, location));
         }
-        for(let i = 1; i<9; i++){
-            for(course of year[i]){
-                state.present.add(course);
-            }
-        }
+        addAll(state.past, state.past_equiv, main);
         state.validity.push(year_results);
-    }
-
-    // Was RS taken at all?
-    if(!state.past.has(RS1)) {
-        grad.rs1 = 0;
     }
 
     // Check conditions depending only on the final courses
@@ -63,8 +47,8 @@ function validate(grid, ms_courses) {
     // Check language condition
     state.past.forEach(function(id) {
         let course = courses[id];
-        if (course.category==="World Languages") {
-            let language = languageFromName(course.short_name);
+        if (course.lang) {
+            let language = languageFromName(course.short_name, course);
             if (language in state.languages) {
                 state.languages[language] += 1;
             }
@@ -86,12 +70,22 @@ function validate(grid, ms_courses) {
     };
 }
 
+function addAll(set, equivSet, boxes) {
+    for (let box of boxes) {
+        for (let id of box) {
+            set.add(id);
+            equivSet.add(courses[id].equivalent);
+        }
+    }
+}
+
 function checkBox(box, state, location) {
     switch(box.length) {
         case 1:
             return [checkCourse(box[0], null, state, location)];
         case 2:
-            return [checkCourse(box[0], box[1], state, location), checkCourse(box[1], box[2], state, location)];
+            // Two semester courses: the first semester counts as finished before the second
+            return [checkCourse(box[0], null, state, location), checkCourse(box[1], box[0], state, location)];
         default:
             return [];
     }
@@ -102,11 +96,10 @@ function checkCourse(course_id, other, state, location) {
     course = courses[course_id];
 
     // Update requirements stuff
-    if ((location.year < 2 || (location.year === 2 && location.index === 0)) && course.category === "Computer Science") {
-        state.grad.cs += 1;
-    }
-    if (course.category === "Mathematics" && !state.past.has(RS1) && other != RS1) {
-        state.grad.rs1 = 0;
+    // Computer science must be finished by the end of junior year
+    // (the summer row of senior year is the summer *before* senior year, so it still counts).
+    if ((location.year < 3 || (location.year === 3 && location.index === 0)) && course.category === "Computer Science") {
+        state.grad.cs = 1;
     }
 
     // Update the status
@@ -119,6 +112,10 @@ function checkLabs(status) {
         let requirements = labs[lab_id].prereqs;
         let recommendations = labs[lab_id].recommended;
         let reqMet = checkTree(requirements, status, null);
+        if (reqMet.length === 0 && (recommendations === undefined || recommendations.length === 0)) {
+            result[lab_id] = 1; // no recommended courses listed: just "Qualified"
+            continue;
+        }
         let recMet = checkTree(recommendations, status, null);
         if (reqMet.length === 0) {
             if(recMet.length === 0) {
@@ -148,8 +145,8 @@ function checkTree(tree, state, other_sem) {
         for (var j = 0; j < tree[i].length; j++) {
             let prereq = tree[i][j];
             let isCoreq = false;
-            if (prereq.charAt(prereq.length-1) == 'C'){
-                prereq = prereq.substring(0, prereq.length-1);
+            if (prereq.startsWith(COREQ_PREFIX)){
+                prereq = prereq.substring(COREQ_PREFIX.length);
                 isCoreq = true;
             }
             if (!checkReq(prereq, state, other_sem, isCoreq)) {

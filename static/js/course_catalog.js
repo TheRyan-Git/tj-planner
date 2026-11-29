@@ -7,7 +7,7 @@ $(function(){
                 defaults = data
                 
                 if (typeof(Storage) !== "undefined") {
-                    let saved = localStorage.getItem("autosaved");
+                    let saved = localStorage.getItem("autosaved-2026-27");
                     if (saved) {
                         loadString(saved);
                     }

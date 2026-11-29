@@ -9,28 +9,23 @@
     <title>TJ Four Year Planner</title>
     <meta property="og:title" content="TJ Four Year Planner"/>
     <meta property="og:type" content="website"/>
-    <meta property="og:url" content="https://4yearplan.sites.tjhsst.edu/"/>
-    <meta property="og:image" content="https://4yearplan.sites.tjhsst.edu/static/img/preview.jpg"/>
+    <meta property="og:url" content="{{ site_url }}"/>
+    <meta property="og:image" content="{{ site_url }}static/img/preview.jpg"/>
     <meta property="og:description" content="A tool for planning and validating course schedules at TJHSST"/>
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icon/apple-touch-icon.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icon/favicon-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='icon/favicon-16x16.png') }}">
-    <link rel="manifest" href="{{ url_for('static', filename='icon/site.webmanifest') }}">
-    <link rel="stylesheet" type="text/css" href="/static/css/style.css">
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"
-        integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
-    <script src="https://kit.fontawesome.com/26b88357dc.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
-        integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous">
-    </script>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
-        integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
-        integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous">
-    </script>
-    {% assets "js_all" %}
-    <script type="text/javascript" src="{{ ASSET_URL }}"></script>
-    {% endassets %}
+    <link rel="apple-touch-icon" sizes="180x180" href="static/icon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="static/icon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="static/icon/favicon-16x16.png">
+    <link rel="manifest" href="static/icon/site.webmanifest">
+    <link rel="stylesheet" type="text/css" href="static/css/style.css">
+    <!-- Same library versions as the original site, served from this repo so a dead CDN can't break the page. -->
+    <script src="static/vendor/jquery.min.js"></script>
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css">
+    <script src="static/vendor/popper.min.js"></script>
+    <link rel="stylesheet" href="static/vendor/bootstrap.min.css">
+    <script src="static/vendor/bootstrap.min.js"></script>
+    {% for script in scripts %}
+    <script type="text/javascript" src="static/js/{{ script }}?v={{ version }}"></script>
+    {% endfor %}
 </head>
 
 <body>
@@ -38,7 +33,7 @@
         <div class="row">
             <h1 class="m-auto p-2" style="text-align: center">TJ Four Year Planner</h1>
         </div>
-        <div class="row"><p class="m-auto">By Daniel Fu | version <a href="{{ version_url }}">{{ version }}</a> | <a href="#helpModal" data-toggle="modal" data-target="#helpModal">How to use</a></p></div>
+        <div class="row"><p class="m-auto">By Daniel Fu | updated for {{ school_year }} by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a> | version <a href="{{ version_url }}">{{ version }}</a> | <a href="#helpModal" data-toggle="modal" data-target="#helpModal">How to use</a></p></div>
         <div class="row" style="height:calc(100% - 88px)"> <!--Irritatingly, flex seems to refuse to work on these, so I'll just have to force their heights.-->
             <div id="catalog__sidebar" class="col-md-3 h-100 d-flex flex-column align-items-stretch" ondragover="allowDrop(event)"
                 ondrop="toss(event)">
@@ -199,7 +194,7 @@
                                             {% if labs[lab].prereqs %}
                                                 {% for prereq in labs[lab].prereqs %}
                                                     {% for course_id in prereq %}
-                                                        {% set course = courses[course_id.replace("C", "")] %}
+                                                        {% set course = courses[course_id.lstrip("+")] %}
                                                         {% if not loop.last %}
                                                             {{ course.short_name }}, 
                                                         {% else %}
@@ -283,11 +278,9 @@
                     <label class="col-sm-4" for="ms-math">Highest math:</label>
                     <select class="form-control col-sm-8" id="ms-math" onchange="onUpdate()">
                         <option value="0">Algebra 1</option>
-                        <option value="2">Geometry (TJ Math 1/2 equivalent)</option>
-                        <option value="3">Algebra 2 (TJ Math 3 equivalent)</option>
-                        <option value="4">Trigonometry (TJ Math 4 equivalent)</option>
-                        <option value="5">Precalculus (TJ Math 5 equivalent)</option>
-                        <option value="6">Calculus</option>
+                        <option value="1">Geometry (Geometry HN equivalent)</option>
+                        <option value="2">Algebra 2 (Algebra 2 HN equivalent)</option>
+                        <option value="3">Precalculus (AP Precalculus AB equivalent)</option>
                     </select>
                 </div>
                 <div class="form-group row">
@@ -384,35 +377,43 @@
                 <p>Click the "Enter middle school courses..." button to record middle school courses you have taken that are eligable for credit in high school. (That means math and world languages.)</p>
                 <p>Click the "Show/hide summer" and "Show/hide online" buttons to display rows corresponding to the one period of summer classes and one online class you are allowed to take each year. Note that, for example, "Freshman Summer" refers to the summer before freshman year</p>
                 <p>Borders indicate whether the course is an AP (<b style="color: purple;">purple</b>) or post-AP (<b style="color: green">green</b>)</p>
+                <h5>What's new for {{ school_year }}</h5>
+                <p>The course list, prerequisites, required courses and graduation requirements now follow the <a href="https://tjhsst.fcps.edu/courseselection">{{ school_year }} TJHSST Course Selection Sheet and 4-Year Course Planning Sheet</a>. Each year has 7 periods (on Anchor Days you attend all seven). The course codes shown under each course are the codes you enter in SIS.</p>
                 <h5>Required Courses</h5>
-                <p>The courses already in the grid (English 9/10/11, Biology 1, World History 2, Design and Tech, AP Gov, and Geosystems) are required and need to be where they are. In addition, there's four places where you have a choice of which course to take:</p>
+                <p>The courses already in the grid (English 9, Biology 1, Design &amp; Technology, Health &amp; PE 9, Chemistry 1 and Health &amp; PE 10) are required and need to be where they are. The gray hints mark the places where you have a choice of which course to take:</p>
                 <ul>
-                    <li><b>Chemistry</b> - Either take Chemistry 1 in 10th grade or take Chemistry 1 in summer before sophomore year and take AP Chemistry in 10th</li>
-                    <li><b>US History</b> - Either take VA/US History or AP US History</li>
-                    <li><b>Physics</b> - Either take Physics 1 or AP Physics. If you take Physics 1, you're allowed to take AP Physics in senior year. AP Physics has BC Calculus as a corequisite (it's recorded as a prerequisite in this app because I haven't implemented corequisites yet)</li>
-                    <li><b>AP English</b> - Choose from AP English Literature or AP English Language.</li>
+                    <li><b>English / AP Seminar</b> - English 10 HN, or AP Seminar (stand-alone, or paired with AP World History as HUM I).</li>
+                    <li><b>World History</b> - World History &amp; Geography 2 HN or AP World History.</li>
+                    <li><b>English 11 / US History</b> - English 11 HN or AP English Language; US/VA History HN or AP US History. The "Paired" versions (HUM II) must be taken together.</li>
+                    <li><b>Physics</b> - AP Physics 1, AP Physics C: Mechanics, or AP Physics C: Mech &amp; E&amp;M (the C courses need AP Calculus at the same time or before).</li>
+                    <li><b>English 12 / Government</b> - English 12 HN, AP English Literature or AP English Language; US/VA Government HN or AP US Government. The "Paired" versions (HUM III) must be taken together.</li>
+                    <li><b>4th Science</b> - one science marked with an asterisk on the selection sheet (AP Biology, AP Chemistry, AP Physics 2 or AP Environmental Science).</li>
                 </ul>
-                <p>Note that there's teaming options for all of these (IBET in 9th grade, CHUM and GHUM in 10th, HUM in 11th, Senior Seminar and Global Studies in 12th) but I have not included these because they have no effect on prerequisites.</p>
-                <p>(The search feature is a bit laggy, I'm working on this.)</p>
+                <p>Paired humanities courses (HUM I-III) are corequisites: a paired course shows a red X until its partner is in the same year.</p>
                 <h5>Research Labs</h5>
-                <p>Every TJ student is required to take one research lab in 12th grade, this period has already been marked</p>
-                <p>Research lab availability is displayed as "Qualified" if you have met the requirements, and "Recommended" if you have taken the recommended courses for that lab, as listed <a href="https://tjhsst.fcps.edu/node/2761">here</a>. Make sure you qualify for the lab you want!</p>
-                <p>(Energy Systems and Astronomy have no prerequisites, so are always available.)</p>
+                <p>Every TJ student takes one Senior Research Lab or the Research Practicum in 12th grade; this period has already been marked. Tick "Mentorship?" if you are in the Research Practicum / Mentorship program.</p>
+                <p>Research lab availability is displayed as "Qualified" if you have met the requirements, and "Recommended" if you have also taken the recommended courses for that lab. Make sure you qualify for the lab you want!</p>
                 <h5>Graduation Requirements</h5>
-                <p>This isn't a list of all the graduation requirements, I'm not listing the ones covered by the required courses (such as 4 years of English or 4 years of science).</p>
-                <p><b>4 Math credits</b> - Not including Algebra 1, so this basically means you take Calculus, either AB or B.C</p>
-                <p><b>Fourth history credit</b> - FCPS requires four history courses through four years of high school; Design and Tech replaces the history course in freshman year, so a fourth history course has to be taken in one of your elective slots. This <strong>cannot be an AP course</strong>. Ancient Civilizations (possibly over the summer) is a popular choice.</p>
-                <p><b>3 years of a language</b> - FCPS allows for 2 years of 2 languages but <strong>TJ does not</strong>. Middle school years count!</p>
-                <p><b>2 PE credits</b> - This means Health and PE 9 and 10, usually taken in (duh) 9th and 10th grade, but both are available over the summer.</p>
-                <p><b>Economics</b> - Usually fulfilled with the Economics and Personal Finance course (available online, over the summer, and self-directed). The self-directed course is a popular choice (it's literally just a couple of slideshows with an easy quiz at the end) and AP Macro/Micro also fills this requirement.</p>
-                <p><b>RS1 must be first Math class</b> - You can take it summer before 9th to get it out of the way.</p>
-                <p><b>CS must be taken before 11th grade</b> - Most people will take Foundations or Accelerated Foundations (possibly over the summer) but if you test out of Foundations, you still need to do APCS before 11th grade. (That means summer before 11th is the last time you can do it.)</p>
+                <p>This isn't a list of all the graduation requirements, I'm not listing the ones covered by the required courses (such as 4 years of English, Biology, Chemistry or Design &amp; Technology). See the <a href="https://tjhsst.fcps.edu/tjhsst-diploma-requirements">TJ diploma requirements</a> for the full list.</p>
+                <p><b>4 Math credits</b> - Not including Algebra 1. You must also take math every year at TJ.</p>
+                <p><b>AP Calculus AB or BC</b> - Every TJ student's math sequence must reach AP Calculus.</p>
+                <p><b>4th social studies credit</b> - On top of World History 2, US/VA History and US/VA Government. This must be AP Human Geography or one of the TJ courses that "satisfy World History 1" (African American History, Ancient &amp; Classical Civilizations, History of Science, or the semester electives like Law and Society). Other AP social studies courses don't count.</p>
+                <p><b>3 years of a language</b> - Three levels of the <strong>same</strong> language. FCPS allows 2 years of 2 languages but <strong>TJ does not</strong>. Middle school years count!</p>
+                <p><b>2 PE credits</b> - Health and PE 9 and 10.</p>
+                <p><b>Economics &amp; Personal Finance</b> - Usually taken through Online Campus (school day), or as the Self-Directed EPF 8th course ($) in 9th-11th grade. AP Macro/Micro also fills this requirement.</p>
+                <p><b>AP Physics 1 or C</b> - The physics requirement on the {{ school_year }} sheet.</p>
+                <p><b>4th (*) science credit</b> - See above.</p>
+                <p><b>CS by end of 11th grade</b> - Foundations of Computer Science (or AP Computer Science A) must be finished by the end of junior year.</p>
+                <h5>Summer and online</h5>
+                <p>The summer row only accepts courses TJ accepts from summer school (Health &amp; PE and Economics &amp; Personal Finance). Core courses only count from summer if FCPS offers them at the Honors/AP level, so check with your counselor first. Outside programs need an IS-158 form <em>before</em> you enroll.</p>
+                <p>The online row is for Online Campus: one course per year during the school day (no tuition), or an 8th course after school (tuition applies).</p>
                 <h5>Who made this?</h5>
+                <p>The {{ school_year }} update was made by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a>, because the original site stopped working. Report problems with the update on <a href="{{ repo_url }}/issues/">its GitHub page</a>. The original author's notes are below.</p>
                 <p>Hi, I'm Daniel Fu, TJHSST class of 2021. I made this in Spring 2020 to help incoming students navigate the tangle of prerequisites and graduation requirements at TJ. (read: I got tired of answering my little sister's questions about course requirements for two hours and said "you know what, this could be handled with a couple lines of javascript.")</p>
                 <h5>I found a bug/have a feature request!</h5>
                 <p><a href="https://github.com/greenturtle1134/tj-planner/issues/">Submit an issue on Github</a>, email me at <a href="mailto:daniel.y.fu@gmail.com">daniel.y.fu@gmail.com</a>, or <a href="https://www.facebook.com/daniel.fu.395669">bother me on Facebook</a> (or comment on the post). Please check the <a href="https://github.com/greenturtle1134/tj-planner/issues/">issue list</a> to make sure you aren't reporting something already reported first. Or, if you feel enterprising, fork <a href="https://github.com/greenturtle1134/tj-planner">the repo</a> and fix it yourself.</p>
                 <h5>Your data is wrong!</h5>
-                <p>To report course data being wrong, use the <a href="https://github.com/greenturtle1134/tj-planner/issues/new?assignees=&labels=data&template=data-inaccuracy.md&title=%5BDATA%5D">Issue Template for Data Inaccuracies</a>. Again, check the issue list first to make sure you aren't re-reporting. (Or use any of the other channels listed above)</p>
+                <p>To report course data being wrong, use the <a href="{{ repo_url }}/issues/new?assignees=&labels=data&template=data-inaccuracy.md&title=%5BDATA%5D">Issue Template for Data Inaccuracies</a>. Again, check the issue list first to make sure you aren't re-reporting. (Or use any of the other channels listed above)</p>
                 <h5>The boxes stretch weirdly when I drag a semester course in.</h5>
                 <p>CSS woes, I'm working on it.</p>
                 <h5>Does it work on mobile?</h5>
@@ -420,7 +421,7 @@
                 <h5>Does it work on IE?</h5>
                 <p>I have no idea.</p>
                 <h5>What's it running on?</h5>
-                <p>Python, Flask, Javascript, Coffeescript, jQuery, and Bootstrap</p>
+                <p>Originally Python, Flask, Javascript, Coffeescript, jQuery, and Bootstrap. It's now a static page (Javascript, jQuery, and Bootstrap) hosted on GitHub Pages, so there's no server to go down.</p>
                 <h5>Credits</h5>
                 <p>I would like to thank:</p>
                 <ul>

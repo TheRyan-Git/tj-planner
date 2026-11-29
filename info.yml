@@ -1,22 +1,25 @@
+# Catalog categories, in display order (must match the departments in data/courses.src.txt;
+# "Senior Research" is shown in the Senior labs panel instead).
 categories:
   - English
   - Social Studies
   - Mathematics
   - Science
   - Computer Science
-  - Technology & Engineering Education
+  - Technology & Engineering
   - World Languages
-  - Health & Physical Education
-  - Visual Arts
-  - Theatre Arts
-  - Music
+  - Health & PE
+  - Fine Arts
   - General
-  - Trade & Industrial
+  - Online Campus
+# Languages in the "Enter middle school courses" dialog (see LANGUAGE in static/js/constants.js).
 languages:
+  - Arabic
   - Chinese
   - French
   - German
   - Japanese
+  - Korean
   - Latin
   - Russian
   - Spanish

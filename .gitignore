@@ -135,3 +135,7 @@ static/gen/*
 # Config file
 config.yml
 course_parsing/v3/courses.json
+
+# Built site (python3 build.py)
+_site/
+node_modules/

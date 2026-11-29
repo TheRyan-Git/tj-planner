@@ -98,6 +98,6 @@ function stringifyPeriod(period) {
 
 function autosave() {
     if (typeof(Storage) !== "undefined") {
-        localStorage.setItem("autosaved", getString());
+        localStorage.setItem("autosaved-2026-27", getString());
     }
 }

@@ -1,0 +1,212 @@
+# TJHSST course table — 2026-27 school year
+#
+# Source of truth for the planner's course data (static/data/courses.json is generated from it). Edit this file, then rebuild the site:
+#     python3 build.py
+#
+# Sources:
+#   TJHSST Course Selection Sheet 2026-27 (v1.7.26)  -> codes, names, departments,
+#       semester vs. year (bold = semester), asterisks (4th-year credit), online/$ markers
+#   TJHSST 4-Year Course Planning Sheet 2026-27      -> grade placement & checklist
+#   Prerequisites/grades not printed on the sheets are best-known values; they produce
+#   WARNINGS in the planner, never hard blocks. Please open an issue if one is wrong.
+#
+# Columns (pipe-separated):
+#   code | name | dept | grades | len | level | prereq | coreq | tags | note
+#   grades : e.g. 9-12, 10, 11-12
+#   len    : Y = year (1 credit), S = semester (0.5 credit)
+#   level  : std | hn | ap | post | de | av   (AV = TJ post-AP "advanced" weighting)
+#   prereq : AND-groups separated by ';', alternatives inside a group by ','
+#            lang:<Language>:<level> matches any course of that language & level
+#   coreq  : same syntax; satisfied if taken earlier OR in the same school year
+#   tags   : space-separated, used by the requirement checker
+#
+# ---------------------------------------------------------------- ENGLISH
+113036 | English 9 HN | English | 9 | Y | hn | | | eng ibet |
+114036 | English 10 HN | English | 10 | Y | hn | 113036 | | eng |
+982005 | AP Seminar: English 10 (Stand Alone) | English | 10 | Y | ap | 113036 | | eng |
+982003 | AP Seminar: English 10 (Paired with AP World) | English | 10 | Y | ap | 113036 | 234003 | eng hum | HUM I – must be paired with 234003 AP World History (Paired).
+1150T1 | English 11 HN | English | 11 | Y | hn | 114036,982005,982003 | | eng |
+119604 | AP English Language (Stand Alone) | English | 11-12 | Y | ap | 114036,982005,982003 | | eng |
+119662 | AP English Language (Paired with APUSH) | English | 11 | Y | ap | 114036,982005,982003 | 231905 | eng hum | HUM II – must be paired with 231905 AP US History (Paired).
+116036 | English 12 HN | English | 12 | Y | hn | 1150T1,119604,119662 | | eng |
+119504 | AP English Literature (Stand Alone) | English | 12 | Y | ap | 1150T1,119604,119662 | | eng |
+119505 | AP English Literature (Paired with AP Govt) | English | 12 | Y | ap | 1150T1,119604,119662 | 244506 | eng hum | HUM III – must be paired with 244506 AP US Government (Paired).
+120000 | Journalism 1 | English | 9-12 | Y | std | | | |
+121000 | Journalism 2 | English | 10-12 | Y | std | 120000 | | |
+121100 | Journalism 3 HN | English | 11-12 | Y | hn | 121000 | | |
+121200 | Journalism 4 HN | English | 12 | Y | hn | 121100 | | |
+121500 | Photojournalism 1 | English | 9-12 | Y | std | | | |
+121600 | Photojournalism 2 | English | 10-12 | Y | std | 121500 | | |
+121700 | Photojournalism 3 HN | English | 11-12 | Y | hn | 121600 | | |
+121714 | Photojournalism 4 HN | English | 12 | Y | hn | 121700 | | |
+122000 | Broadcast Journalism 1 | English | 9-12 | Y | std | | | |
+122012 | Broadcast Journalism 2 | English | 10-12 | Y | std | 122000 | | |
+122013 | Broadcast Journalism 3 HN | English | 11-12 | Y | hn | 122012 | | |
+122014 | Broadcast Journalism 4 HN | English | 12 | Y | hn | 122013 | | |
+# ---------------------------------------------------------------- SOCIAL STUDIES
+221204 | AP Human Geography | Social Studies | 9-12 | Y | ap | | | wh ss4 |
+222136 | World History & Geography 2 HN | Social Studies | 10 | Y | hn | | | wh2 |
+234004 | AP World History (Stand Alone) | Social Studies | 10-12 | Y | ap | | | wh2 |
+234003 | AP World History (Paired with AP Seminar) | Social Studies | 10 | Y | ap | | 982003 | wh2 hum | HUM I – must be paired with 982003 AP Seminar (Paired).
+236036 | US/VA History HN | Social Studies | 11 | Y | hn | | | ush |
+231904 | AP US History (Stand Alone) | Social Studies | 11-12 | Y | ap | | | ush |
+231905 | AP US History (Paired with AP English Language) | Social Studies | 11 | Y | ap | | 119662 | ush hum | HUM II – must be paired with 119662 AP English Language (Paired).
+244036 | US/VA Government HN | Social Studies | 12 | Y | hn | | | gov |
+244504 | AP US Government (Stand Alone) | Social Studies | 12 | Y | ap | | | gov |
+244506 | AP US Government (Paired with AP English Literature) | Social Studies | 12 | Y | ap | | 119505 | gov hum | HUM III – must be paired with 119505 AP English Literature (Paired).
+244593 | AP Government (Online Campus) | Social Studies | 12 | Y | ap | | 9828R4 | gov online | Online Campus option for Research Practicum students ONLY.
+2371TJ | African American History TJ HN | Social Studies | 9-12 | Y | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit.
+2219T1 | Ancient & Classical Civilizations TJ HN | Social Studies | 9-12 | Y | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit.
+2996T1 | History of Science TJ HN | Social Studies | 10-12 | Y | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit.
+2340T1 | 20th Century World History TJ HN | Social Studies | 10-12 | S | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit (semester).
+2996T2 | American World Since 1989 TJ HN | Social Studies | 10-12 | S | hn | | | wh1 ss4 | Listed on the sheet as "Am Wrld Snce1989 TJ HN". Satisfies World History 1 / 4th SS (semester).
+2373TJ | Ethnic Studies TJ HN | Social Studies | 10-12 | S | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit (semester).
+2374T1 | Anthropological Studies TJ HN | Social Studies | 10-12 | S | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit (semester).
+2420T1 | Law and Society TJ HN | Social Studies | 10-12 | S | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit (semester).
+2900T1 | Psychology: Brain & Behavior TJ HN | Social Studies | 10-12 | S | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit (semester).
+2950T1 | Inquiry into Ideas TJ HN | Social Studies | 10-12 | S | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit (semester).
+2950T2 | Religious Studies TJ HN | Social Studies | 9-12 | S | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit (semester).
+2998T2 | Ethical Leadership TJ HN | Social Studies | 10-12 | S | hn | | | wh1 ss4 | Satisfies World History 1 / 4th social studies credit (semester).
+239904 | AP European History | Social Studies | 10-12 | Y | ap | | | |
+280404 | AP Macroeconomics/Microeconomics | Social Studies | 10-12 | Y | ap | | | epf | Counts as the Economics & Personal Finance equivalent (confirm with your counselor).
+290204 | AP Psychology | Social Studies | 10-12 | Y | ap | | | |
+# ---------------------------------------------------------------- SCIENCE
+431036 | Biology 1 HN | Science | 9 | Y | hn | | | sci bio ibet |
+4370TJ | AP Biology | Science | 10-12 | Y | ap | 431036 | 441036 | sci star | * Counts as the 4th required science credit.
+441036 | Chemistry 1 HN | Science | 9-12 | Y | hn | | | sci chem |
+4470TJ | AP Chemistry | Science | 11-12 | Y | ap | 441036 | | sci star | * Counts as the 4th required science credit.
+451036 | Physics 1 HN | Science | 11-12 | Y | hn | | | sci physhn | The 2026-27 sheet names AP Physics 1, AP Physics C M, or AP Physics C M&EM as the required physics; confirm whether Physics 1 HN satisfies it for your class.
+4573TJ | AP Physics 1 | Science | 11-12 | Y | ap | | | sci phys |
+4574TJ | AP Physics 2 | Science | 12 | Y | ap | 4573TJ | | sci star | * Counts as the 4th required science credit.
+4575TJ | AP Physics C M | Science | 11-12 | Y | ap | | 317004,317704,317707 | sci phys | Calculus-based; take with or after AP Calculus.
+4570TJ | AP Physics C M&EM | Science | 11-12 | Y | ap | | 317704,317707 | sci phys | Calculus-based; take with or after AP Calculus BC.
+427004 | AP Environmental Science | Science | 10-12 | Y | ap | | | sci star | * Counts as the 4th required science credit.
+422068 | Geospatial Analysis AV | Science | 10-12 | S | av | | | sci |
+4220D3 | Geospatial Analysis DE | Science | 11-12 | S | de | | | sci tuition | Dual enrollment ($).
+4621T2 | Bioinformatics TJ HN | Science | 10-12 | Y | hn | 431036 | | sci |
+4520T9 | Electrodynamics TJ AV | Science | 12 | Y | av | 4575TJ,4570TJ | | sci |
+4260T4 | Advanced Astrophysics of the Solar System TJ HN | Science | 11-12 | S | hn | | | sci |
+4260T5 | Advanced Astronomy of the Universe TJ HN | Science | 11-12 | S | hn | | | sci |
+4320TT | Marine Science Technology TJ HN | Science | 10-12 | S | hn | | | sci |
+4320T1 | Advanced Marine Biology TJ HN | Science | 10-12 | S | hn | 431036 | | sci |
+4320T6 | DNA Science 1 TJ HN | Science | 10-12 | S | hn | 431036 | | sci |
+4320T7 | DNA Science 2 TJ HN | Science | 10-12 | S | hn | 4320T6 | | sci |
+4320T8 | Neurobiology TJ AV | Science | 11-12 | S | av | 431036 | | sci |
+4420T6 | Organic Chemistry TJ AV | Science | 11-12 | Y | av | 441036 | | sci |
+4610T6 | Bio-Nanotechnology TJ HN | Science | 10-12 | S | hn | 431036 | | sci |
+# ---------------------------------------------------------------- MATHEMATICS
+MSALG1 | Algebra 1 (taken before TJ) | Mathematics | 7-8 | Y | std | | | alg1 premath | Required for admission; does NOT count toward the 4 TJ math credits.
+314336 | Geometry HN | Mathematics | 9 | Y | hn | | | math |
+3135TM | Algebra 2 HN | Mathematics | 9-10 | Y | hn | | | math |
+316005 | AP Precalculus AB | Mathematics | 9-11 | Y | ap | 3135TM | | math |
+3160TN | AP Precalculus BC | Mathematics | 9-11 | Y | ap | 3135TM | | math | Accelerated precalculus; leads directly to AP Calculus BC.
+3160TK | AP Precalculus AB 2 | Mathematics | 10-12 | S | ap | 316005 | | math |
+316056 | Introduction to Calculus TJ HN | Mathematics | 10-12 | S | hn | 316005,3160TN | | math |
+317004 | AP Calculus AB | Mathematics | 10-12 | Y | ap | 316005,3160TN | | math calc |
+317704 | AP Calculus BC | Mathematics | 10-12 | Y | ap | 3160TN,3160TK,316056 | | math calc |
+317707 | AP Calculus BC Post-AB | Mathematics | 11-12 | Y | ap | 317004 | | math calc |
+3178DE | Multivariable Calculus DE (Paired with Linear) | Mathematics | 11-12 | S | de | 317704,317707 | 3198DE | math | Paired semester with 3198DE Linear Algebra DE.
+3198DE | Linear Algebra DE (Paired with Multivariable) | Mathematics | 11-12 | S | de | 317704,317707 | 3178DE | math | Paired semester with 3178DE Multivariable Calculus DE.
+3178DT | Multivariable Calculus DE (Stand Alone) | Mathematics | 11-12 | S | de | 317704,317707 | | math |
+3198DT | Linear Algebra DE (Stand Alone) | Mathematics | 11-12 | S | de | 317704,317707 | | math |
+3178D2 | Differential Equations DE | Mathematics | 11-12 | S | de | 3178DE,3178DT | | math |
+317862 | Complex Analysis AV | Mathematics | 11-12 | S | av | 317704,317707 | | math |
+3192TJ | AP Statistics TJ | Mathematics | 10-12 | S | ap | 3135TM | | math |
+319204 | AP Statistics | Mathematics | 10-12 | Y | ap | 3135TM | | math |
+3190T4 | Statistical Modeling for Data Science TJ AV | Mathematics | 11-12 | S | av | 3192TJ,319204 | | math |
+319862 | Math Techniques TJ AV | Mathematics | 11-12 | S | av | 317704,317707 | | math |
+3199TC | Concrete Mathematics AV | Mathematics | 11-12 | S | av | 317004,317704,317707 | | math |
+# ---------------------------------------------------------------- COMPUTER SCIENCE
+3184T1 | Foundations of Computer Science TJ HN | Computer Science | 9-11 | Y | hn | | | cs |
+318561 | AP Computer Science A TJ | Computer Science | 10-12 | Y | ap | 3184T1 | | cs star | * After AP Calculus, can count as the 4th-year math course.
+9828TH | Computer Simulation and Game Design TJ AV | Computer Science | 11-12 | S | av | 318561 | | star | * After AP Calculus, can count as the 4th-year math course.
+319916 | Computer Vision 1 TJ AV | Computer Science | 11-12 | S | av | 318561 | | star | * After AP Calculus, can count as the 4th-year math course.
+319917 | Computer Vision 2 TJ AV | Computer Science | 11-12 | S | av | 319916 | | star | *
+319966 | Artificial Intelligence 1 TJ AV | Computer Science | 11-12 | S | av | 318561 | | star | * After AP Calculus, can count as the 4th-year math course.
+319967 | Artificial Intelligence 2 TJ AV | Computer Science | 11-12 | S | av | 319966 | | star | *
+3199J1 | Web Application Development TJ AV | Computer Science | 11-12 | S | av | 318561 | | star | *
+3199J2 | Mobile Application Development TJ AV | Computer Science | 11-12 | S | av | 318561 | | star | *
+3199T6 | Machine Learning 1 TJ AV | Computer Science | 11-12 | S | av | 318561 | | star | *
+3199T7 | Machine Learning 2 TJ AV | Computer Science | 11-12 | S | av | 3199T6 | | star | *
+# ---------------------------------------------------------------- TECHNOLOGY & ENGINEERING
+8403TJ | Design & Technology | Technology & Engineering | 9 | Y | hn | | | dt ibet |
+8404TO | Engineering Fundamentals HN | Technology & Engineering | 10-12 | S | hn | | | tech |
+9826T8 | Autonomous Robotic Systems 1 TJ HN | Technology & Engineering | 10-12 | S | hn | 8403TJ | | tech |
+9826T7 | Autonomous Robotic Microsystems 2 TJ HN | Technology & Engineering | 10-12 | S | hn | 9826T8 | | tech |
+9828J1 | Engineering Design TJ HN | Technology & Engineering | 10-12 | S | hn | 8403TJ | | tech |
+9828T2 | Architectural Drawing TJ HN | Technology & Engineering | 10-12 | S | hn | 8403TJ | | tech |
+8478TJ | Prototyping 1 TJ HN | Technology & Engineering | 10-12 | S | hn | 8403TJ | | tech |
+8446TJ | Prototyping 2 TJ HN | Technology & Engineering | 10-12 | S | hn | 8478TJ | | tech |
+9828T8 | Energy Systems 1 TJ HN | Technology & Engineering | 10-12 | S | hn | 8403TJ | | tech |
+9828T9 | Energy Systems 2 TJ HN | Technology & Engineering | 10-12 | S | hn | 9828T8 | | tech |
+# ---------------------------------------------------------------- SENIOR RESEARCH (12th grade, year-long)
+9828R4 | Research Practicum TJ AV | Senior Research | 12 | Y | av | | | research | Practicum students may take AP Government through Online Campus (244593).
+3199R1 | Mobile & Web Application Research TJ AV | Senior Research | 12 | Y | av | 318561 | | research | Recommended: Web App Dev and/or Mobile App Dev.
+3199T3 | Computer Systems Research TJ AV | Senior Research | 12 | Y | av | 318561 | | research | Recommended: Artificial Intelligence 1, Computer Vision.
+4260T2 | Astronomy Research TJ AV | Senior Research | 12 | Y | av | | | research | Recommended: Advanced Astrophysics / Advanced Astronomy semesters.
+4320T3 | Biotechnology Research TJ AV | Senior Research | 12 | Y | av | 4320T6 | | research | Recommended: DNA Science 2, AP Chemistry.
+4320T5 | Neuroscience Research TJ AV | Senior Research | 12 | Y | av | 4370TJ,4320T8 | | research | Recommended: AP Calculus BC or AI / Autonomous Robotics.
+4420T2 | Chemical Analysis Research TJ AV | Senior Research | 12 | Y | av | 4470TJ | | research | Recommended: Organic Chemistry, AP Biology, AP Physics C, AP Calculus BC.
+4520T4 | Optics Research TJ AV | Senior Research | 12 | Y | av | 4570TJ,4575TJ | | research | Recommended: Electrodynamics, Math Techniques.
+4610T1 | Oceanography Research TJ AV | Senior Research | 12 | Y | av | | | research | Recommended: DNA Science 1, Energy Systems, Prototyping, AP Chemistry.
+9826R4 | Engineering Research TJ AV | Senior Research | 12 | Y | av | | | research | Recommended: Engineering Design, Prototyping, Autonomous Robotics.
+# ---------------------------------------------------------------- HEALTH & PE
+730000 | Health & PE 9 | Health & PE | 9 | Y | std | | | pe9 |
+740500 | Health & PE 10 | Health & PE | 10 | Y | std | 730000 | | pe10 |
+751050 | Yoga for Wellness | Health & PE | 10-12 | Y | std | | | |
+764011 | Personal Fitness 1 | Health & PE | 10-12 | Y | std | | | |
+763032 | Sports Medicine A | Health & PE | 10-12 | S | std | | | |
+763033 | Sports Medicine B | Health & PE | 10-12 | S | std | 763032 | | |
+# ---------------------------------------------------------------- FINE ARTS
+922604 | AP Music Theory | Fine Arts | 9-12 | Y | ap | | | art |
+9234TK | Advanced Band HN (Percussion Ensemble) | Fine Arts | 9-12 | Y | hn | | | art | Placement by audition.
+9234TL | Advanced Band HN (Wind Ensemble) | Fine Arts | 9-12 | Y | hn | | | art | Placement by audition.
+9239TK | Advanced Orchestra HN (Violin) | Fine Arts | 9-12 | Y | hn | | | art | Placement by audition.
+923915 | Advanced Orchestra HN (Viola) | Fine Arts | 9-12 | Y | hn | | | art | Placement by audition.
+923916 | Advanced Orchestra HN (Cello) | Fine Arts | 9-12 | Y | hn | | | art | Placement by audition.
+923917 | Advanced Orchestra HN (Bass) | Fine Arts | 9-12 | Y | hn | | | art | Placement by audition.
+9289TL | Advanced Chorus HN | Fine Arts | 9-12 | Y | hn | | | art |
+912032 | Studio Art & Design 1 | Fine Arts | 9-12 | S | std | | | art |
+913032 | Studio Art & Design 2 | Fine Arts | 9-12 | S | std | 912032 | | art |
+9140DE | Studio Art & Design 3 DE | Fine Arts | 10-12 | Y | de | 913032 | | art |
+9147DE | Studio Art & Design 4 DE | Fine Arts | 11-12 | Y | de | 9140DE | | art |
+915004 | AP Drawing | Fine Arts | 10-12 | Y | ap | | | art |
+918012 | Digital Art 1 | Fine Arts | 9-12 | S | std | | | art |
+918110 | Digital Art 2 | Fine Arts | 9-12 | S | std | 918012 | | art |
+919332 | Photography 1 | Fine Arts | 9-12 | S | std | | | art |
+919432 | Photography 2 | Fine Arts | 9-12 | S | std | 919332 | | art |
+143000 | Theatre Arts TJ HN | Fine Arts | 9-12 | Y | hn | | | art |
+144000 | Advanced Theatre Arts TJ HN | Fine Arts | 10-12 | Y | hn | 143000 | | art |
+1430DE | Theatre Arts 3 DE | Fine Arts | 11-12 | Y | de | 144000 | | art |
+# ---------------------------------------------------------------- GENERAL
+906200 | Teachers for Tomorrow 1 HN | General | 11-12 | Y | hn | | | |
+613504 | AP Business | General | 9-12 | Y | ap | | | |
+630604 | AP Cybersecurity | General | 9-12 | Y | ap | | | |
+982014 | AP Research | General | 11-12 | Y | ap | 982005,982003 | | | Requires AP Seminar.
+# ---------------------------------------------------------------- WORLD LANGUAGES (generated below by build script)
+@lang French   | 511000 512000 513000 | 514060 514000 515000 | 517004:AP_French_Language
+@lang German   | 521000 522000 523000 | 524060 524000 525000 | 527004:AP_German_Language
+@lang Latin    | 531000 532000 533000 | 534060 5340DE:Latin_4_DE 535000 | 537004:AP_Latin
+@lang Spanish  | 551000 552000 553000 | 554060 554000 555000 | 557004:AP_Spanish_Language 558004:AP_Spanish_Literature
+@lang Chinese  | 581000 582000 583000 | 584060 584000 585000 | 584004:AP_Chinese_Language
+@lang Korean   | - 587500 588000 | 588560 |
+@lang Arabic   | - 502000 503000 | 504060 |
+@lang Japanese | - 592000 593000 | 594060 |
+@lang Russian  | - 542000 543000 | 544060 |
+# ---------------------------------------------------------------- ONLINE CAMPUS (school day; max one per year; no tuition)
+612097 | Economics & Personal Finance HN (Online) | Online Campus | 9-12 | Y | hn | | | epf online | May be taken off campus or in the TJ Library.
+599099 | American Sign Language 1 (Online) | Online Campus | 9-12 | Y | std | | | online lang=ASL:1 | May be taken off campus or in the TJ Library.
+599599 | American Sign Language 2 (Online) | Online Campus | 9-12 | Y | std | lang:ASL:1 | | online lang=ASL:2 |
+599799 | American Sign Language 3 (Online) | Online Campus | 9-12 | Y | std | lang:ASL:2 | | online lang=ASL:3 |
+501099 | Arabic 1 (Online) | Online Campus | 9-12 | Y | std | | | online lang=Arabic:1 |
+502099 | Arabic 2 (Online) | Online Campus | 9-12 | Y | std | lang:Arabic:1 | | online lang=Arabic:2 |
+503099 | Arabic 3 (Online) | Online Campus | 9-12 | Y | std | lang:Arabic:2 | | online lang=Arabic:3 |
+587099 | Korean 1 (Online) | Online Campus | 9-12 | Y | std | | | online lang=Korean:1 |
+587599 | Korean 2 (Online) | Online Campus | 9-12 | Y | std | lang:Korean:1 | | online lang=Korean:2 |
+588099 | Korean 3 (Online) | Online Campus | 9-12 | Y | std | lang:Korean:2 | | online lang=Korean:3 |
+# ---------------------------------------------------------------- ONLINE CAMPUS — EIGHTH COURSES (outside school day; tuition)
+6120SD | Economics & Personal Finance Self-Directed | Online Campus | 9-11 | Y | std | | | epf eighth tuition | 8th course ($130 tuition; reduced for free/reduced lunch).
+2804VV | AP Macroeconomics/Microeconomics (8th course) | Online Campus | 10-12 | Y | ap | | | epf eighth tuition | 8th course ($680 tuition; reduced for free/reduced lunch).
+2902VV | AP Psychology (8th course) | Online Campus | 10-12 | Y | ap | | | eighth tuition | 8th course ($680 tuition; reduced for free/reduced lunch).
+5570VV | AP Spanish Language (8th course) | Online Campus | 10-12 | Y | ap | lang:Spanish:4 | | eighth tuition lang=Spanish:AP | 8th course ($680 tuition).
+5580VV | AP Spanish Literature (8th course) | Online Campus | 10-12 | Y | ap | 557004,5570VV | | eighth tuition lang=Spanish:AP | 8th course ($680 tuition).

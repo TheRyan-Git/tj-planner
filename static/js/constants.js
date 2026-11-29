@@ -1,25 +1,26 @@
-const PE_9 = "1569";
-const PE_10 = "1570";
-const WORLD_HISTORY_2 = "6911";
-const VA_US_GOV = "6863";
-const US_VA_HISTORY = "6863";
-const PSYCHOLOGY = "6915";
-const RS1 = "10602";
-const MATHS = ["10597", "10598", "10595", "11344", "10600", "1352"];
-const AP_MACRO_MICRO = "10678";
-const SELF_EPF = "11248";
-const EPF = "1533";
-const EPF_HONORS = "11431";
+// Course codes from the 2026-27 TJHSST Course Selection Sheet.
+const PE_9 = "730000";
+const PE_10 = "740500";
+const SELF_EPF = "6120SD";
 
+// Middle-school math, in order. "Highest math" in the middle school dialog adds the first N of these.
+const MATHS = ["314336", "3135TM", "316005"];
+
+// Levels 1-3 of each language (used by the middle school dialog).
 const LANGUAGE = {
-    "chinese": ["5145", "5146", "5147"],
-    "french": ["1419", "1424", "1426"],
-    "german": ["1435", "1440", "1442"],
-    "japanese": ["1522", "1524", "1526"],
-    "latin": ["1448", "1452", "1453"],
-    "russian": ["1461", "1462", "1463"],
-    "spanish": ["1465", "1472", "1475"],
+    "arabic": ["MSARA1", "502000", "503000"],
+    "chinese": ["581000", "582000", "583000"],
+    "french": ["511000", "512000", "513000"],
+    "german": ["521000", "522000", "523000"],
+    "japanese": ["MSJAP1", "592000", "593000"],
+    "korean": ["MSKOR1", "587500", "588000"],
+    "latin": ["531000", "532000", "533000"],
+    "russian": ["MSRUS1", "542000", "543000"],
+    "spanish": ["551000", "552000", "553000"],
 };
+
+// Corequisites are stored in prerequisite lists with this prefix.
+const COREQ_PREFIX = "+";
 
 const ICONS = {
     SUCCESS: ["fas fa-check-circle", "green"],

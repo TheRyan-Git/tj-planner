@@ -3,17 +3,18 @@ function onUpdate() {
         "math": 0,
         "history": 0,
         "lang": 0,
-        "lang2": 0,
         "pe": 0,
         "econ": 0,
-        "rs1": 1, // RS1 starts out "yes", and gets set to "no" later
+        "calc": 0,
+        "physics": 0,
+        "sci4": 0,
         "cs": 0
     }
 
     var ms_courses = new Set();
 
     // Add things from previous years
-    let math_courses = parseInt($("#ms-math").val()); // ? Does Algebra 1 correspond to TJ Math 1? If it does, we'd have to change the value in the HTML
+    let math_courses = parseInt($("#ms-math").val()); // number of MATHS courses finished before TJ
     for (var i = 0; i<math_courses; i++) {
         ms_courses.add(MATHS[i]+"");
     }
@@ -71,7 +72,9 @@ function setCourses(course_list) {
             let $box = $("#" + getBoxId(j, i+1));
             $box.find(".course").not("#lab_placeholder").remove();
             for(var k = 0; k<contents.length; k++) {
-                $box.append(createCourseDraggable(courses[contents[k]]));
+                if (courses[contents[k]]) { // skip codes that are no longer offered
+                    $box.append(createCourseDraggable(courses[contents[k]]));
+                }
             }
         }
     }
