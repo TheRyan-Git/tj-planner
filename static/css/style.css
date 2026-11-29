@@ -333,6 +333,9 @@ body.a11y-clickable .catalog__entry,
 body.a11y-clickable #grid .course:not(#lab_placeholder),
 body.a11y-clickable #grid td.grid__box,
 body.a11y-clickable .course__status[role=button],
+body.a11y-clickable .grad-requirement,
+body.a11y-clickable .prereq-pick,
+body.a11y-clickable #tap-bar .btn,
 body.a11y-clickable a,
 body.a11y-clickable .btn,
 body.a11y-clickable select,
@@ -435,4 +438,107 @@ body.a11y-motion *::after {
         flex-basis: 100%;
         margin-bottom: 6px;
     }
+}
+
+/* ---------------------------------------------------------------- clickable prerequisites */
+.prereqs {
+    margin-bottom: 0.6rem;
+}
+.pick-label {
+    font-size: 0.85em;
+    color: #495057;
+    margin-top: 2px;
+}
+.pick-and {
+    font-size: 0.8em;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #6c757d;
+    margin: 4px 0 2px;
+}
+.pick-hint {
+    font-size: 0.75em;
+    color: #6c757d;
+    margin-top: 2px;
+}
+.pick-list {
+    display: flex;
+    flex-direction: column;     /* stacked, one course per line */
+    align-items: flex-start;
+    gap: 3px;
+    margin: 2px 0 0 4px;
+}
+.prereq-pick {
+    border: 1px solid #1a5fb4;
+    background: #fff;
+    color: #1a5fb4;
+    border-radius: 4px;
+    padding: 2px 8px;
+    min-height: 26px;
+    font-size: 0.9em;
+    text-align: left;
+    cursor: pointer;
+}
+.prereq-pick:hover,
+.prereq-pick:focus {
+    background: #1a5fb4;
+    color: #fff;
+}
+.prereq-pick.planned::before {
+    content: "\2713  ";
+    color: #18794e;
+    font-weight: 700;
+}
+.prereq-pick.planned:hover::before {
+    color: #fff;
+}
+.prereq-pick.tap-selected {
+    background: #fff6d6;
+}
+
+/* Requirement boxes are buttons now */
+.grad-requirement {
+    cursor: pointer;
+}
+.grad-requirement:hover {
+    filter: brightness(0.95);
+    box-shadow: 0 0 0 2px #1a5fb4 inset;
+}
+
+/* Credits per year in the grid header */
+.year-credits {
+    font-weight: 400;
+    font-size: 0.8em;
+    color: #b35c00;
+    white-space: nowrap;
+}
+.year-credits.full {
+    color: #18794e;
+}
+
+/* ---------------------------------------------------------------- print: one page, grid + requirements */
+@media print {
+    @page { size: landscape; margin: 0.4in; }
+    #page, #main-row, #main-row > div, #grid { height: auto !important; }
+    #catalog__sidebar, #template-bar, #lab-scroll, #side-col h2:first-of-type, #side-col > .m-auto,
+    #tap-bar, .skip-link, #side-col .btn, #side-col .input-group, .grid__hint, .modal, .modal-backdrop {
+        display: none !important;
+    }
+    body.modal-open { overflow: visible !important; }
+    #grid-col { flex: 0 0 70%; max-width: 70%; }
+    #side-col { flex: 0 0 30%; max-width: 30%; }
+    td.grid__box { height: 0.75in; }
+    .course { font-size: 9pt; }
+    .grad-requirement { font-size: 9pt; }
+    a[href]::after { content: none; }
+}
+
+/* The bottom bar never blocks the grid: taps on its text go through to the box underneath;
+   only its buttons catch taps. */
+#tap-bar {
+    pointer-events: none;
+    margin-bottom: env(safe-area-inset-bottom, 0);
+}
+#tap-bar .btn {
+    pointer-events: auto;
 }

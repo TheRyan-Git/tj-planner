@@ -11,7 +11,11 @@
     <meta property="og:type" content="website"/>
     <meta property="og:url" content="{{ site_url }}"/>
     <meta property="og:image" content="{{ site_url }}static/img/preview.jpg"/>
-    <meta property="og:description" content="A tool for planning and validating course schedules at TJHSST"/>
+    <meta property="og:description" content="Plan your 4 years at TJ with the {{ school_year }} courses. Checks prerequisites and graduation requirements as you go."/>
+    <meta name="description" content="Unofficial TJHSST four year course planner, updated for {{ school_year }}.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <link rel="apple-touch-icon" sizes="180x180" href="static/icon/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="static/icon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="static/icon/favicon-16x16.png">
@@ -29,6 +33,13 @@
     {% endfor %}
 </head>
 
+{% macro pick_list(ids) -%}
+<div class="pick-list">
+{%- for id in ids %}{% set c = courses_by_id.get(id) %}{% if c %}
+<button type="button" class="prereq-pick" data-pick="{{ id }}" title="Select {{ c.short_name }} to add it">{{ c.short_name }}</button>
+{%- endif %}{% endfor %}
+</div>
+{%- endmacro %}
 <body>
     <a class="skip-link" href="#grid">Skip to schedule grid</a>
     <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -99,7 +110,16 @@
                                 </div>
                                 <div id="desc-{{course.id}}" class="catalog__entry__description collapse" data-parent="#catalog">
                                     <p><em>{{ course.num }}</em></p>
-                                    <p><strong>Prerequisites:</strong> {% if course.prereq_string|length > 0 %} {{ course.prereq_string }} {% else %} None {% endif %}</p>
+                                    <div class="prereqs"><strong>Prerequisites:</strong>
+                                        {% if course.req_groups %}
+                                            {% for g in course.req_groups %}
+                                            {% if not loop.first %}<div class="pick-and">and</div>{% endif %}
+                                            <div class="pick-label">{% if g.when == "with" %}Same year or earlier{% else %}Earlier{% endif %}{% if g.ids|length > 1 %}, one of:{% else %}:{% endif %}</div>
+                                            {{ pick_list(g.ids) }}
+                                            {% endfor %}
+                                            <div class="pick-hint">Tap a course to add it.</div>
+                                        {% else %} None{% endif %}
+                                    </div>
                                     <p>
                                         <strong>Weighting:</strong> {{ 4.0 + course.weight }}
                                         {% if course.weight == 0 %}
@@ -149,10 +169,10 @@
                 </div>
                 <table id="grid" aria-label="Four-year schedule: columns are years, rows are periods" class="m-2 w-100" style="height: calc(100% - 54px); table-layout:fixed; border-bottom: solid 1px black;">
                     <tr id="grid__header">
-                        <th>Freshman</th>
-                        <th>Sophomore</th>
-                        <th>Junior</th>
-                        <th>Senior</th>
+                        <th>Freshman <span class="year-credits" id="credits-freshman"></span></th>
+                        <th>Sophomore <span class="year-credits" id="credits-sophomore"></span></th>
+                        <th>Junior <span class="year-credits" id="credits-junior"></span></th>
+                        <th>Senior <span class="year-credits" id="credits-senior"></span></th>
                     </tr>
                     <tr id="row--summer" class="grid__row collapse">
                         {% for column in range(4) %}
@@ -208,44 +228,18 @@
                                     <a data-toggle="collapse" href="#desc-{{lab}}" role="button" aria-expanded="false" aria-controls="desc-{{lab}}"><i class="fas fa-caret-down fa-lg"></i></a>
                                     <div id="desc-{{lab}}" class="catalog__entry__description collapse" data-parent="#lab-list">
                                         <p><em>{{ labs[lab].num }}</em></p>
-                                        <p><strong>Prerequisites:</strong> <!--TODO: Make prerequisites string include indication of coreq status-->
+                                        <div class="prereqs"><strong>Required:</strong>
                                             {% if labs[lab].prereqs %}
-                                                {% for prereq in labs[lab].prereqs %}
-                                                    {% for course_id in prereq %}
-                                                        {% set course = courses[course_id.lstrip("+")] %}
-                                                        {% if not loop.last %}
-                                                            {{ course.short_name }}, 
-                                                        {% else %}
-                                                            {{ course.short_name }}
-                                                        {% endif %}
-                                                    {% endfor %}
-                                                    {% if not loop.last %}
-                                                        or
-                                                    {% endif %}
-                                                {% endfor %}
-                                            {% else %}
-                                                None
-                                            {% endif %}
-                                        </p>
-                                        <p><strong>Recommended:</strong> 
+                                                <div class="pick-label">{% if labs[lab].prereqs|length > 1 %}One of:{% else %}Take:{% endif %}</div>
+                                                {{ pick_list(labs[lab].prereqs|map("first")|list) }}
+                                            {% else %} None{% endif %}
+                                        </div>
+                                        <div class="prereqs"><strong>Recommended:</strong>
                                             {% if labs[lab].recommended %}
-                                                {% for rec in labs[lab].recommended %}
-                                                    {% for i in rec %}
-                                                        {% set course = courses[i] %}
-                                                        {% if not loop.last %}
-                                                            {{ course.short_name }}, 
-                                                        {% else %}
-                                                            {{ course.short_name }}
-                                                        {% endif %}
-                                                    {% endfor %}
-                                                    {% if not loop.last %}
-                                                        or
-                                                    {% endif %}
-                                                {% endfor %}
-                                            {% else %}
-                                                None
-                                            {% endif %}
-                                        </p>
+                                                <div class="pick-label">Any of:</div>
+                                                {{ pick_list(labs[lab].recommended|map("first")|list) }}
+                                            {% else %} None{% endif %}
+                                        </div>
                                         {% if labs[lab].description %}<p><strong>Note:</strong> {{ labs[lab].description }}</p>{% endif %}
                                     </div>
                                 </td>
@@ -258,7 +252,7 @@
                 <h2 class="m-auto p-2">Graduation requirements:</h2>
                 <div class="flex-shrink-0 d-flex flex-row flex-wrap overflow-auto">
                     {% for name, text, num in requirements %}
-                    <div id="grad-{{name}}" class="grad-requirement m-1 border rounded flex-fill d-flex align-items-center">
+                    <div id="grad-{{name}}" class="grad-requirement m-1 border rounded flex-fill d-flex align-items-center" role="button" tabindex="0" data-req="{{ name }}" title="Show courses that count for this">
                         <span class="m-1">
                             {{text}}:
                             {% for _ in range(num) %}
@@ -274,6 +268,9 @@
                     </button>
                     <button class="btn btn-success flex-fill ml-1" type="button" data-toggle="modal" data-target="#saveModal" aria-expanded="false" aria-controls="saveModal">
                         Save/Load
+                    </button>
+                    <button id="share-btn" class="btn btn-info flex-fill ml-1" type="button" onclick="sharePlan()" title="Send your schedule as a link">
+                        <i class="fas fa-share-alt" aria-hidden="true"></i> Share
                     </button>
                     <button id="undo-btn" class="btn btn-secondary flex-fill ml-1" type="button" onclick="undo()" disabled title="Undo (Ctrl+Z)">
                         <i class="fas fa-undo" aria-hidden="true"></i> Undo
@@ -377,6 +374,10 @@
                 </div>
                 <div class="modal-body">
                     <textarea class="form-control" id="export-area" rows=10 readonly></textarea>
+                    <div class="d-flex flex-row mt-2">
+                        <button class="btn btn-primary flex-fill mr-1" type="button" onclick="window.print()"><i class="fas fa-print" aria-hidden="true"></i> Print</button>
+                        <button class="btn btn-outline-primary flex-fill ml-1" type="button" onclick="navigator.clipboard.writeText($('#export-area').val()).then(function(){notify('Copied.');})"><i class="fas fa-copy" aria-hidden="true"></i> Copy text</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -473,6 +474,7 @@
                 <p><strong>Notice: THIS IS AN UNOFFICIAL PLANNER!</strong> It is not endorsed or verified by Thomas Jefferson High School or FCPS, and is provided as-is. Check with your counselor for any questions. There may be bugs - please don't sue me.</p>
                 <h5>Courses</h5>
                 <p><b>On a phone or tablet:</b> tap a course, then tap a highlighted box to place it. Tap a placed course to move it (tap a new box) or remove it. A course with a red ✕ says why under its name; tap it for the full reason.</p>
+                <p><b>Shortcuts:</b> In a course's description, tap a prerequisite to add it. Tap a graduation requirement to list the courses that count for it. "Share" sends your schedule as a link.</p>
                 <p><b>Keyboard:</b> Tab to a course or box, Enter selects or places, Delete removes, Esc cancels, "/" jumps to search. More options under "Accessibility" at the top.</p>
                 <p>Drag courses from the list on the right into the grid. To delete a course, drag it from the grid back to the list. Hover over any symbol for details.</p>
                 <p>Semester (half-year) courses are marked by being half as tall as a normal one. You can fit two semester courses in one box.</p>
@@ -537,6 +539,7 @@
     </div>
     <div id="tap-bar" class="shadow" role="status" aria-live="polite">
         <span id="tap-text"></span>
+        <button id="tap-alts" type="button" class="btn btn-sm btn-light ml-2">Alternatives</button>
         <button id="tap-details" type="button" class="btn btn-sm btn-info ml-2">Details</button>
         <button id="tap-undo" type="button" class="btn btn-sm btn-warning ml-2">Undo</button>
         <button id="tap-remove" type="button" class="btn btn-sm btn-danger ml-2">Remove</button>

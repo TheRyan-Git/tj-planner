@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.7.0"  # bump when you publish a new data year or feature
+VERSION = "2.9.0"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -37,7 +37,7 @@ SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.git
 # Script load order matches the original asset bundle (plain .js first, then the former .coffee files).
 SCRIPTS = [
     "constants.js", "course_catalog.js", "gui.js", "interactivity.js", "prerequisites.js", "saving.js",
-    "grad_requirements.js", "navigation.js", "placeholder.js", "postload.js", "sort_labs.js", "tap.js", "a11y.js",
+    "grad_requirements.js", "navigation.js", "placeholder.js", "postload.js", "sort_labs.js", "tap.js", "a11y.js", "extras.js",
 ]
 
 # (id, label, number of boxes). Logic lives in static/js/grad_requirements.js and prerequisites.js.
@@ -102,22 +102,28 @@ HINTS = [  # grey text in empty boxes
     {"text": "Math", "row": 4, "col": 3},
     {"text": "Math", "row": 4, "col": 4},
     {"text": "Language", "row": 6, "col": 1},
+    {"text": "Elective", "row": 5, "col": 3},
+    {"text": "Elective", "row": 6, "col": 3},
+    {"text": "Elective", "row": 7, "col": 3},
+    {"text": "Elective", "row": 6, "col": 4},
+    {"text": "Elective", "row": 7, "col": 4},
 ]
 
 # Standard schedules for the Template menu. Same rows as above.
 # A list = two semester courses in one period. "online" = Online Campus / 8th course.
 # ms = middle school credit: math = how many of Geometry, Algebra 2, Precalc; lang + lang_lvl.
 TEMPLATES = {
+    # Only required courses and the courses that make each track what it is.
+    # Empty periods are left open for your own electives.
     "standard": dict(
         name="Standard: Calc AB, AP Physics 1",
         ms=dict(math="1", lang="french", lang_lvl="2"),
         years=[
             {1: "113036", 2: "8403TJ", 3: "431036", 4: "3135TM", 5: "730000", 6: "513000", 7: "3184T1",
              "online": "6120SD"},
-            {1: "114036", 2: "222136", 3: "441036", 4: "316005", 5: "740500", 6: "318561", 7: "2219T1"},
-            {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317004", 5: ["8478TJ", "8446TJ"], 6: "290204",
-             7: ["919332", "919432"]},
-            {1: "116036", 2: "244036", 3: "4370TJ", 4: "317707", 6: "280404", 7: "922604"},
+            {1: "114036", 2: "222136", 3: "441036", 4: "316005", 5: "740500", 7: "2219T1"},
+            {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317004"},
+            {1: "116036", 2: "244036", 3: "4370TJ", 4: "317707"},
         ]),
     "accelerated": dict(
         name="Accelerated STEM: Calc BC in 10th, Physics C",
@@ -126,9 +132,8 @@ TEMPLATES = {
             {1: "113036", 2: "8403TJ", 3: "431036", 4: "3160TN", 5: "730000", 6: "553000", 7: "3184T1"},
             {1: "982003", 2: "234003", 3: "441036", 4: "317704", 5: "740500", 6: "318561", 7: ["2420T1", "2900T1"],
              "online": "6120SD"},
-            {1: "119662", 2: "231905", 3: "4570TJ", 4: ["3178DE", "3198DE"], 5: "4470TJ", 6: ["319966", "319967"],
-             7: ["3199T6", "3199T7"]},
-            {1: "119505", 2: "244506", 3: "4370TJ", 4: ["3178D2", "317862"], 6: ["3199J1", "3199J2"], 7: "4520T9"},
+            {1: "119662", 2: "231905", 3: "4570TJ", 4: ["3178DE", "3198DE"], 5: "4470TJ"},
+            {1: "119505", 2: "244506", 3: "4370TJ", 4: ["3178D2", "317862"]},
         ]),
     "humanities": dict(
         name="Humanities: HUM I-III, Calc AB, 4 yrs Latin",
@@ -136,9 +141,9 @@ TEMPLATES = {
         years=[
             {1: "113036", 2: "8403TJ", 3: "431036", 4: "3135TM", 5: "730000", 6: "532000", 7: "3184T1",
              "online": "6120SD"},
-            {1: "982003", 2: "234003", 3: "441036", 4: "316005", 5: "740500", 6: "533000", 7: "2219T1"},
-            {1: "119662", 2: "231905", 3: "4573TJ", 4: "317004", 5: ["2420T1", "2900T1"], 6: "5340DE", 7: "290204"},
-            {1: "119505", 2: "244506", 3: "427004", 4: "319204", 6: "537004", 7: "143000"},
+            {1: "982003", 2: "234003", 3: "441036", 4: "316005", 5: "740500", 6: "533000"},
+            {1: "119662", 2: "231905", 3: "4573TJ", 4: "317004", 5: ["2420T1", "2900T1"], 6: "5340DE"},
+            {1: "119505", 2: "244506", 3: "427004", 4: "319204", 6: "537004"},
         ]),
     "life_science": dict(
         name="Life science: AP Bio, DNA Science, Biotech lab",
@@ -147,9 +152,8 @@ TEMPLATES = {
             {1: "113036", 2: "8403TJ", 3: "431036", 4: "3135TM", 5: "730000", 6: "582000", 7: "3184T1"},
             {1: "114036", 2: "222136", 3: "441036", 4: "316005", 5: "740500", 6: "583000", 7: "4370TJ",
              "online": "6120SD"},
-            {1: "1150T1", 2: "231904", 3: "4573TJ", 4: "317004", 5: ["4320T6", "4320T7"], 6: "2996T1",
-             7: ["4320T8", "4320T1"]},
-            {1: "116036", 2: "244504", 3: "4470TJ", 4: "319204", 6: "4621T2", 7: "290204"},
+            {1: "1150T1", 2: "231904", 3: "4573TJ", 4: "317004", 5: ["4320T6", "4320T7"], 6: "2996T1"},
+            {1: "116036", 2: "244504", 3: "4470TJ", 4: "319204"},
         ]),
     "language_switch": dict(
         name="Switch languages: Spanish before TJ, Chinese 1-3",
@@ -158,8 +162,8 @@ TEMPLATES = {
             {1: "113036", 2: "8403TJ", 3: "431036", 4: "3135TM", 5: "730000", 6: "581000", 7: "3184T1",
              "online": "6120SD"},
             {1: "114036", 2: "222136", 3: "441036", 4: "3160TN", 5: "740500", 6: "582000", 7: "2219T1"},
-            {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317704", 5: "4470TJ", 6: "583000", 7: ["4320T6", "4320T7"]},
-            {1: "119504", 2: "244504", 3: "4570TJ", 4: ["3178DE", "3198DE"], 6: "4621T2", 7: ["912032", "913032"]},
+            {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317704", 5: "4470TJ", 6: "583000"},
+            {1: "119504", 2: "244504", 3: "4570TJ", 4: ["3178DE", "3198DE"]},
         ]),
 }
 
@@ -290,7 +294,7 @@ def expand_token(tok, courses, self_code=None):
     if tok.startswith("lang:"):
         _, lang, lvl = tok.split(":")
         return [c["code"] for c in courses
-                if c.get("lang") == lang and c["langLevel"] >= int(lvl) and c["code"] != self_code]
+                if c.get("lang") == lang and c["langLevel"] == int(lvl) and c["code"] != self_code]
     return [tok]
 
 
@@ -350,6 +354,11 @@ def convert(courses):
             "availability": [g in c["grades"] for g in (9, 10, 11, 12)],
             "grades": [str(g) for g in c["grades"] if g >= 9] or ["middle school"],
             "prereq_string": "; and ".join(x for x in (prereq_text, coreq_text) if x),
+            "req_groups": [g for g in (
+                [{"when": "before", "ids": [x for t in grp for x in expand_token(t, courses, c["code"]) if x in keep]}
+                 for grp in c["prereq"]] +
+                [{"when": "with", "ids": [x for t in grp for x in expand_token(t, courses, c["code"]) if x in keep]}
+                 for grp in c["coreq"]]) if g["ids"]],
             "prereqs": to_dnf(c["prereq"], c["coreq"], courses, keep, c["code"]),
             "equivalent": c["code"],
             "summer": c["code"] in SUMMER_OK,
@@ -471,6 +480,7 @@ def main():
 
     cache_key, version_url = git_version()  # commit id: changes every deploy so browsers fetch fresh files
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True)
+    env.globals["courses_by_id"] = planner_courses
     html = env.get_template("index.html").render(
         categories=info["categories"], categorized=categorized, courses=planner_courses, labs=labs,
         kebab=kebab, info=info, version=VERSION, cache_key=cache_key, version_url=version_url, requirements=REQUIREMENTS,

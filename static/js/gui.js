@@ -51,6 +51,9 @@ function onUpdate() {
     if (typeof labelGrid === "function") {
         labelGrid();
     }
+    if (typeof afterUpdate === "function") {
+        afterUpdate();
+    }
 
     // Update the save thing
     saveToBox();
@@ -131,17 +134,17 @@ function explainUnmet(course, result) {
     if (course.id === CHEMISTRY && !coreqs.size && result.length && PRECALC_OR_HIGHER.indexOf(result[0][0]) !== -1) {
         return {short: "9th grade needs AP Precalc+", full: "Chemistry in 9th grade needs AP Precalculus or higher the same year."};
     }
-    var options = result.map(function (group) {
-        return group.map(function (id) {
-            return courseNameOf(id) + (coreqs.has(id) ? " (same year or earlier)" : " (earlier)");
-        }).join(" + ");
+    var names = result.map(function (group) {
+        return group.map(courseNameOf).join(" + ");
     });
-    var shortFirst = result[0].map(courseNameOf).join(" + ");
-    var more = options.length > 1 ? " or " + (options.length - 1) + " other" + (options.length > 2 ? "s" : "") : "";
-    return {
-        short: "Needs " + shortFirst + more,
-        full: "Can't take yet. Needs " + options.join(", or ")
-    };
+    var sameYear = result.every(function (group) {
+        return group.every(function (id) { return coreqs.has(id); });
+    });
+    var when = sameYear ? " the same year or earlier." : " first.";
+    var full = names.length > 1 ? "Needs one of these" + when.replace(".", ":") + " " + names.join(", ") + "."
+                                : "Needs " + names[0] + when;
+    var more = names.length > 1 ? " or " + (names.length - 1) + " other" + (names.length > 2 ? "s" : "") : "";
+    return {short: "Needs " + names[0] + more, full: full};
 }
 
 function updateCourse(id, course_id, result, location) {
@@ -149,7 +152,7 @@ function updateCourse(id, course_id, result, location) {
     if (result.length === 0) {
         if (!course.availability[location.year]) {
             var grades = course.grades.join(", ");
-            updateStatus(id, ICONS.CONDITIONAL, `Not usually taken in ${location.year+9}th grade (offered: ${grades}). Not a hard rule.`, null,
+            updateStatus(id, ICONS.CONDITIONAL, `Usually taken in grade ${grades}, not ${location.year+9}th. Allowed, though.`, null,
                          `Usually grade ${grades}`);
         } else {
             updateStatus(id, ICONS.SUCCESS, "Prerequisites are met.");
@@ -166,7 +169,7 @@ function updateCourse(id, course_id, result, location) {
             }
         }
         var why = explainUnmet(course, result);
-        updateStatus(id, ICONS.FAILURE, why.full + "\nTap the \u2715 to list those courses.", reqFilter(set), why.short);
+        updateStatus(id, ICONS.FAILURE, why.full + "\nTap the \u2715 to list them.", reqFilter(set), why.short);
     }
 }
 

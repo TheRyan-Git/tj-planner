@@ -14,6 +14,16 @@ It looks and works the same as the original by [Daniel Fu (greenturtle1134)](htt
 
 > Unofficial. Not endorsed or verified by TJHSST or FCPS.
 
+## Features added in the update
+
+- Templates for common 4-year paths (electives left open)
+- Tap-to-move for phones; full keyboard support; Undo (Ctrl/Cmd+Z)
+- Red ✕ explains what's missing; tap it to list those courses
+- Clickable prerequisites (course and lab descriptions): tap one to add it
+- Alternatives: select a course to see others that meet the same requirement, tap one to swap
+- Tap a graduation requirement to list the courses that count for it
+- Credits per year in the header; Share link; Print; Tips & FAQ; Accessibility settings
+
 ## What changed from the original
 
 **Why it was down.** The old site needed a Python/Flask server and a CoffeeScript compiler running on TJ's Director hosting. It's now plain HTML/JS built ahead of time. jQuery, Bootstrap 4.4.1 and Font Awesome 5 (the same versions as before) are served from this repo, so no server or CDN can take it down.

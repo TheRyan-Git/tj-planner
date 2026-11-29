@@ -47,7 +47,7 @@ function notify(message, undoable) {
     }
     clearTimeout(notifyTimer);
     $("#tap-text").text(message).removeClass("tap-problem");
-    $("#tap-remove, #tap-details").hide();
+    $("#tap-remove, #tap-details, #tap-alts").hide();
     $("#tap-undo").toggle(!!undoable);
     $("#tap-cancel").text("OK");
     $("#tap-bar").addClass("show");
@@ -58,7 +58,7 @@ function notify(message, undoable) {
         if (!tapSelection) {
             $("#tap-bar").removeClass("show");
         }
-    }, 6000);
+    }, 4000);
 }
 
 function tapSelect(course, $el, $highlight) {
@@ -66,6 +66,7 @@ function tapSelect(course, $el, $highlight) {
     tapClear();
     $("#tap-undo").hide();
     $("#tap-details").show();
+    $("#tap-alts").hide();
     $("#tap-cancel").text("Cancel");
     tapSelection = {course: course, $el: $el};
     $highlight.addClass("tap-selected");
@@ -82,13 +83,20 @@ function tapSelect(course, $el, $highlight) {
     });
     var why = $el ? $el.attr("data-why") : "";
     var problem = $el && $el.attr("data-status") && $el.attr("data-status") !== "OK";
-    var msg = course.short_name + (problem ? ": " + why.replace(/\.$/, "") : "") +
-        (targets ? ". Tap a highlighted box to " + ($el ? "move it." : "place it.") : ". No open box right now (show the summer/online rows for more).");
+    var msg = course.short_name + (problem ? ": " + why : ".");
+    if (targets) {
+        msg += " Tap a highlighted box to " + ($el ? "move it." : "add it.");
+    } else if (!$el) {
+        msg += " No open box. Remove a course first, or show the summer/online rows.";
+    }
     $("#tap-text").text(msg).toggleClass("tap-problem", !!problem);
     if (typeof announce === "function") {
         announce(msg + ($el ? " Press Delete to remove." : ""));
     }
     $("#tap-remove").toggle(!!$el);
+    var alts = alternativesFor(course, $el ? yearOfBox($el.parent()) : null);
+    tapSelection.alts = alts;
+    $("#tap-alts").toggle(alts.count > 0).text("Alternatives (" + alts.count + ")");
     $("#tap-bar").addClass("show");
     // Desktop: the course list is beside the grid, so show this course's description there
     if ($el && !window.matchMedia("(max-width: 991.98px)").matches) {
@@ -127,6 +135,22 @@ function tapRemove() {
     }
 }
 
+function tapSwap(newCourse) {
+    var sel = tapSelection;
+    var $box = sel.$el.parent();
+    if (!canPlace($box, newCourse, sel.$el)) {
+        notify(newCourse.short_name + " doesn't fit in that box (year vs. semester). Try an open box.");
+        return;
+    }
+    var $new = createCourseDraggable(newCourse);
+    sel.$el.replaceWith($new);
+    tapClear();
+    clearFilter();
+    onUpdate();
+    $new.trigger("focus");
+    notify("Swapped " + sel.course.short_name + " for " + newCourse.short_name + ".", true);
+}
+
 function tapPlace($box) {
     var sel = tapSelection;
     if (!sel || !canPlace($box, sel.course, sel.$el)) {
@@ -157,6 +181,10 @@ $(function () {
             return;
         }
         var $entry = $(this);
+        if (tapSelection && tapSelection.swap && tapSelection.$el) {
+            tapSwap(courses[$entry.attr("data-course-id")]);
+            return;
+        }
         if ($entry.hasClass("tap-selected")) {
             tapClear();
             return;
@@ -187,9 +215,43 @@ $(function () {
         }
     });
 
+    // Keep the bar above the phone's browser toolbar / keyboard (iOS Safari shrinks the
+    // visible area without changing the layout height)
+    if (window.visualViewport) {
+        var placeBar = function () {
+            var vv = window.visualViewport;
+            var hidden = window.innerHeight - vv.height - vv.offsetTop;
+            document.getElementById("tap-bar").style.bottom = (12 + Math.max(0, hidden)) + "px";
+        };
+        window.visualViewport.addEventListener("resize", placeBar);
+        window.visualViewport.addEventListener("scroll", placeBar);
+        placeBar();
+    }
+
+    // Any tap on the grid or course list dismisses a plain message
+    $(document).on("pointerdown", "#grid, #catalog", function () {
+        if (!tapSelection) {
+            clearTimeout(notifyTimer);
+            $("#tap-bar").removeClass("show");
+        }
+    });
     $("#tap-cancel").on("click", function () {
         tapClear();
         $("#tap-bar").removeClass("show");
+    });
+    // Alternatives: list courses that fill the same requirement; for a placed course,
+    // tapping one of them swaps it into the same box
+    $("#tap-alts").on("click", function () {
+        if (!tapSelection) { return; }
+        filter(tapSelection.alts.cond, tapSelection.alts.label);
+        if (tapSelection.$el) {
+            tapSelection.swap = true;
+            $("#tap-text").text("Tap a course in the list to swap it in for " + tapSelection.course.short_name + ".").removeClass("tap-problem");
+            $(".tap-target").removeClass("tap-target");
+        }
+        if (window.matchMedia("(max-width: 991.98px)").matches) {
+            document.getElementById("catalog").scrollIntoView({behavior: "smooth", block: "start"});
+        }
     });
     $("#tap-undo").on("click", function () {
         undo();
