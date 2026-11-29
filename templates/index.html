@@ -16,8 +16,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="static/icon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="static/icon/favicon-16x16.png">
     <link rel="manifest" href="static/icon/site.webmanifest">
-    <link rel="stylesheet" type="text/css" href="static/css/style.css?v={{ version }}">
-    <script>const DATA_VERSION = "{{ version }}";</script>
+    <link rel="stylesheet" type="text/css" href="static/css/style.css?v={{ cache_key }}">
+    <script>const DATA_VERSION = "{{ cache_key }}";</script>
     <!-- Same library versions as the original site, served from this repo so a dead CDN can't break the page. -->
     <script src="static/vendor/jquery.min.js"></script>
     <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css">
@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="static/vendor/bootstrap.min.css">
     <script src="static/vendor/bootstrap.min.js"></script>
     {% for script in scripts %}
-    <script type="text/javascript" src="static/js/{{ script }}?v={{ version }}"></script>
+    <script type="text/javascript" src="static/js/{{ script }}?v={{ cache_key }}"></script>
     {% endfor %}
 </head>
 

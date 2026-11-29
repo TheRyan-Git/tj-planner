@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.2.0"  # bump when you publish a new data year or feature
+VERSION = "2.2.1"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -418,8 +418,7 @@ def git_version():
         except (subprocess.CalledProcessError, FileNotFoundError):
             return ""
     commit = run("rev-parse", "HEAD")
-    name = f"{VERSION}+{commit[:7]}" if commit else VERSION
-    return name, (f"{REPO_URL}/commit/{commit}" if commit else REPO_URL)
+    return commit[:7] or VERSION, (f"{REPO_URL}/commit/{commit}" if commit else REPO_URL)
 
 
 def kebab(string):
@@ -454,16 +453,16 @@ def main():
     (data_dir / "labs.json").write_text(json.dumps(labs, indent=1, ensure_ascii=False))
     (data_dir / "defaults.json").write_text(json.dumps(defaults(planner_courses), indent=1))
 
-    version, version_url = git_version()
+    cache_key, version_url = git_version()  # commit id: changes every deploy so browsers fetch fresh files
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True)
     html = env.get_template("index.html").render(
         categories=info["categories"], categorized=categorized, courses=planner_courses, labs=labs,
-        kebab=kebab, info=info, version=version, version_url=version_url, requirements=REQUIREMENTS,
+        kebab=kebab, info=info, version=VERSION, cache_key=cache_key, version_url=version_url, requirements=REQUIREMENTS,
         scripts=SCRIPTS, templates=[(k, t["name"]) for k, t in TEMPLATES.items()], school_year=SCHOOL_YEAR, maintainer=MAINTAINER, repo_url=REPO_URL, site_url=SITE_URL,
     )
     (OUT / "index.html").write_text(html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
-    print(f"built {OUT.relative_to(ROOT)}/: {len(planner_courses)} courses, {len(labs)} labs, version {version}")
+    print(f"built {OUT.relative_to(ROOT)}/: {len(planner_courses)} courses, {len(labs)} labs, version {VERSION}")
 
 
 if __name__ == "__main__":

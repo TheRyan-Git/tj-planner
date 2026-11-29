@@ -69,7 +69,7 @@ python3 -m http.server -d _site 8000   # http://localhost:8000
 Everything comes from one readable table, **`data/courses.src.txt`**. The comment block at the top explains the columns and the prerequisite syntax. When TJ posts the new Course Selection Sheet:
 
 1. Edit the rows in `data/courses.src.txt`: codes, names, grades, semester `S` / year `Y`, prerequisites and tags.
-2. Update `SCHOOL_YEAR` in `build.py`. Also update `LAB_INFO`, `MINIMAL`/`HINTS` and `REQUIREMENTS` if those changed.
+2. Update `SCHOOL_YEAR` and bump `VERSION` (shown in the page header) in `build.py`. Also update `LAB_INFO`, `MINIMAL`/`HINTS` and `REQUIREMENTS` if those changed.
 3. Run `python3 build.py`. It fails with a clear message if a code is duplicated or a prerequisite points to a course that doesn't exist.
 
 Middle-school course codes live in `static/js/constants.js`.
