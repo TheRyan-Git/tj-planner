@@ -104,7 +104,12 @@ function autosave() {
 
 function loadTemplate() {
     let key = $("#template-select").val();
-    if (!key || !defaults.states[key]) {
+    if (!key) {
+        alert("Choose a template from the menu first.");
+        return;
+    }
+    if (!defaults.states[key]) {
+        alert("That template didn't load. Refresh the page (Ctrl/Cmd+Shift+R) and try again.");
         return;
     }
     if (!window.confirm("Replace your current schedule with this template? (Use Save/Load first to keep a copy.)")) {

@@ -1,9 +1,9 @@
 $(function(){
-    $.getJSON("static/data/courses.json", function (data) {
+    $.getJSON("static/data/courses.json?v=" + DATA_VERSION, function (data) {
         courses = data;
-        $.getJSON("static/data/labs.json", function (data) {
+        $.getJSON("static/data/labs.json?v=" + DATA_VERSION, function (data) {
             labs = data;
-            $.getJSON("static/data/defaults.json", function (data) {
+            $.getJSON("static/data/defaults.json?v=" + DATA_VERSION, function (data) {
                 defaults = data
                 
                 if (typeof(Storage) !== "undefined") {

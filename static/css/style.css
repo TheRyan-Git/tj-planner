@@ -102,3 +102,16 @@ td.grid__box.grid__box--joined {
     visibility: hidden;
     display: none;
 }
+/* Header row hugs the course boxes instead of absorbing the table's extra height */
+#grid__header {
+    height: 1px;
+}
+
+#grid__header th {
+    vertical-align: bottom;
+    padding: 0 0 4px 4px;
+}
+
+.course {
+    overflow-wrap: anywhere;
+}
