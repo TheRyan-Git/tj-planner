@@ -59,8 +59,8 @@ function loadString(string) {
     }
     // Pad missing boxes so a cut-off save still loads
     saved.courses = saved.courses.map(function (year) {
-        var y = Array.isArray(year) ? year.slice(0, 9) : [];
-        while (y.length < 9) { y.push([]); }
+        var y = Array.isArray(year) ? year.slice(0, 10) : [];
+        while (y.length < 10) { y.push([]); }
         return y.map(function (box) { return Array.isArray(box) ? box : []; });
     });
     loadJSON(saved);
@@ -93,7 +93,7 @@ function getScheduleString(schedule) {
     for(let i = 0; i<4; i++) {
         let row = schedule[i];
         lines.push("GRADE " + (i + 9));
-        for(let j = 0; j < 9; j++) {
+        for(let j = 0; j < 10; j++) {
             let box_string = stringifyPeriod(row[j]);
             if(box_string.length > 0) {
                 if(j == 0) {
@@ -101,6 +101,9 @@ function getScheduleString(schedule) {
                 }
                 else if (j == 8) {
                     box_string = "Online: " + box_string;
+                }
+                else if (j == 9) {
+                    box_string = "Skip test (before this year): " + box_string;
                 }
                 lines.push(" - " + box_string);
             }
@@ -110,15 +113,7 @@ function getScheduleString(schedule) {
 }
 
 function stringifyPeriod(period) {
-    if(period.length == 1) {
-        return getCourseNameString(courses[period[0]]);
-    }
-    else if (period.length == 2){
-        return getCourseNameString(courses[period[0]]) + " | " + getCourseNameString(courses[period[1]]);
-    }
-    else {
-        return "";
-    }
+    return period.map(function (id) { return getCourseNameString(courses[id]); }).join(" | ");
 }
 
 function autosave() {

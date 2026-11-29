@@ -63,6 +63,9 @@ function onUpdate() {
 
 function boxHasRoom($box, course) {
     var contents = $box.children(".course");
+    if (boxType($box) === 3) {
+        return contents.length < 4 && !contents.filter("[data-course-id='" + course.id + "']").length;
+    }
     if ($box.children("#lab_placeholder").length) {
         return false;
     }
@@ -76,7 +79,7 @@ function readCourses() {
     var result = [];
     for(var i = 0; i<4; i++){
         var column = [];
-        for(var j = 0; j<9; j++){
+        for(var j = 0; j<10; j++){
             column.push(readBox($("#" + getBoxId(j, i+1))));
         }
         result.push(column);
@@ -86,8 +89,8 @@ function readCourses() {
 
 function setCourses(course_list) {
     for(var i = 0; i<4; i++){
-        for(var j = 0; j<9; j++){
-            let contents = course_list[i][j];
+        for(var j = 0; j<10; j++){
+            let contents = course_list[i][j] || [];
             let $box = $("#" + getBoxId(j, i+1));
             $box.find(".course").not("#lab_placeholder").remove();
             if ($box.hasClass("filled")) {
@@ -123,7 +126,7 @@ function showStatus(validity, current_courses) {
     };
     for(location.year = 0; location.year<4; location.year++){
         updateBox($("#" + getBoxId("s", location.year+1)), current_courses[location.year][0], validity[location.year][0], location);
-        for(location.index = 1; location.index<9; location.index++){
+        for(location.index = 1; location.index<10; location.index++){
             updateBox($("#" + getBoxId(location.index, location.year+1)), current_courses[location.year][location.index], validity[location.year][location.index], location);
         }
     }
@@ -168,6 +171,14 @@ function explainUnmet(course, result) {
 
 function updateCourse(id, course_id, result, location) {
     course = courses[course_id];
+    if (location.index === 9) {   // skip tests row
+        if (course.testable === "placement") {
+            updateStatus(id, ICONS.TEST, "Passed the CS Readiness Assessment: counts as done for prerequisites, but gives no CS credit.");
+        } else {
+            updateStatus(id, ICONS.TEST, "Earned by FCPS World Languages Credit by Exam: counts as credit.");
+        }
+        return;
+    }
     if (result.length === 0) {
         if (!course.availability[location.year]) {
             var grades = course.grades.join(", ");

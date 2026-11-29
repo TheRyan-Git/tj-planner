@@ -60,6 +60,9 @@ function validDrop(event) {
             return false;
         }
         contents = target.children(".course:not(#lab_placeholder)");
+        if (boxType(target) === 3) {   // skip tests: several tests can go in one box
+            return contents.length < 4 && !contents.filter("[data-course-id='" + course_dragged.id + "']").length;
+        }
         if (contents.length === 0) {
             return true;
         } else if (contents.length == 1 && contents[0].getAttribute("class").includes("course--semester")) {
@@ -81,6 +84,9 @@ function boxType(box) {
     if(box.hasClass("grid__box--online")) {
         return 2;
     }
+    if(box.hasClass("grid__box--skip")) {
+        return 3;
+    }
     return 0;
 }
 
@@ -92,5 +98,7 @@ function boxTypeAllowed(course, type) {
             return course.summer;
         case 2:
             return course.online || course.online_only;
+        case 3:
+            return !!course.testable;
     }
 }

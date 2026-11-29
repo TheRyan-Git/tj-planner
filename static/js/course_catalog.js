@@ -54,6 +54,9 @@ function getBoxId(r, c) {
     else if (r == 8) {
         r = "o";
     }
+    else if (r == 9) {
+        r = "k";   // skip tests
+    }
     return "cell-" + r + "-" + c;
 }
 

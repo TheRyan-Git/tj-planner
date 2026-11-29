@@ -10,7 +10,7 @@ var REQ_FILTERS = {
     pe: function (c) { return c.equivalent === PE_9 || c.equivalent === PE_10; },
     econ: function (c) { return hasTag(c, "epf"); },
     physics: function (c) { return hasTag(c, "phys"); },
-    sci4: function (c) { return hasTag(c, "star") && c.category === "Science"; },
+    sci4: function (c) { return (hasTag(c, "star") && c.category === "Science") || hasTag(c, "phys") || hasTag(c, "physhn"); },
     cs: function (c) { return c.category === "Computer Science" && (c.availability[0] || c.availability[1]); }
 };
 
@@ -24,7 +24,7 @@ function afterUpdate() {
     var planned = new Set();
     ["freshman", "sophomore", "junior", "senior"].forEach(function (name, year) {
         var credits = 0;
-        for (var box = 0; box < 9; box++) {
+        for (var box = 0; box < 10; box++) {
             grid[year][box].forEach(function (id) {
                 planned.add(id);
                 if (box >= 1 && box <= 7) {
@@ -239,4 +239,37 @@ $(function () {
         setTimeout(function () { $("#lab-list").removeClass("flash"); }, 900);
         notify("Pick a lab in the Senior labs list.");
     });
+});
+
+// ---------------------------------------------------------------- keep the grid on one screen
+// Summer / Online / Skip tests rows are short; when they open, the 7 period rows shrink to
+// make room so the grid keeps the same total height (desktop). On short screens the cells
+// keep a minimum height and the page scrolls instead of squeezing courses.
+var EXTRA_ROW_PCT = 6;
+function sizeGridRows() {
+    var open = $("#row--summer.show, #row--online.show, #row--skip.show, #row--summer.collapsing, #row--online.collapsing, #row--skip.collapsing")
+        .filter(function () { return !$(this).hasClass("closing"); }).length;
+    var mainPct = (88 - EXTRA_ROW_PCT * open) / 7;
+    var $main = $("#grid tr.grid__row:not(.collapse) > td.grid__box");
+    var $extra = $("#row--summer > td, #row--online > td, #row--skip > td");
+    var room = $("#grid").parent().height() - 54;
+    var MIN_PERIOD = 58;   // px: enough for a two-line course name
+    if (window.innerWidth >= 992 && room * mainPct / 100 < MIN_PERIOD) {
+        // Screen too short: keep rows readable and let the page scroll.
+        $("#grid").css("height", "auto");
+        $main.css("height", MIN_PERIOD + "px");
+        $extra.css("height", "36px");
+    } else {
+        $("#grid").css("height", "calc(100% - 54px)");
+        $main.css("height", mainPct + "%");
+        $extra.css("height", EXTRA_ROW_PCT + "%");
+    }
+}
+$(window).on("resize", function () { clearTimeout(window.__sizeT); window.__sizeT = setTimeout(sizeGridRows, 100); });
+$(function () {
+    $("#row--summer, #row--online, #row--skip")
+        .on("show.bs.collapse", function () { $(this).removeClass("closing"); setTimeout(sizeGridRows, 0); })
+        .on("hide.bs.collapse", function () { $(this).addClass("closing"); setTimeout(sizeGridRows, 0); })
+        .on("shown.bs.collapse hidden.bs.collapse", function () { $(this).removeClass("closing"); sizeGridRows(); });
+    sizeGridRows();
 });

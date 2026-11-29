@@ -586,3 +586,49 @@ body.a11y-clickable #lab_placeholder {
         hyphens: auto;
     }
 }
+
+td.grid__box.grid__box--skip {
+    background: repeating-linear-gradient(45deg, #f3f6fb, #f3f6fb 8px, #e8eef8 8px, #e8eef8 16px);
+}
+
+/* Skip tests hold several short entries */
+#row--skip .course {
+    height: auto;
+    margin-bottom: 2px;
+}
+#row--skip td.grid__box {
+    vertical-align: top;
+}
+
+/* Extra rows (summer / online / skip tests) are compact */
+#row--summer > td.grid__box,
+#row--online > td.grid__box,
+#row--skip > td.grid__box {
+    min-height: 2.4rem;
+}
+#row--summer .grid__hint,
+#row--online .grid__hint,
+#row--skip .grid__hint {
+    font-size: 0.95rem;
+}
+#row--summer .course--year,
+#row--online .course--year {
+    height: auto;
+    min-height: 100%;
+}
+@media (min-width: 992px) {
+    /* Short computer screens: don't squeeze period rows below a readable height */
+    #grid tr.grid__row:not(.collapse) > td.grid__box {
+        min-height: 3.6rem;
+    }
+}
+@media (max-width: 991.98px) {
+    #row--summer > td.grid__box,
+    #row--online > td.grid__box,
+    #row--skip > td.grid__box {
+        height: 3.2rem !important;
+    }
+    #grid tr.grid__row:not(.collapse) > td.grid__box {
+        height: 5.2rem !important;
+    }
+}

@@ -118,7 +118,7 @@ MSALG1 | Algebra 1 (taken before TJ) | Mathematics | 7-8 | Y | std |  |  | alg1 
 3199TC | Concrete Mathematics AV | Mathematics | 11-12 | S | av | 317004,317704,317707 |  | math | 
 # ---------------------------------------------------------------- COMPUTER SCIENCE
 3184T1 | Foundations of Computer Science TJ HN | Computer Science | 9-11 | Y | hn |  |  | cs | 
-318561 | AP Computer Science A TJ | Computer Science | 10-12 | Y | ap | 3184T1 |  | cs star | Counts as 4th-year math after AP Calculus (*).
+318561 | AP Computer Science A TJ | Computer Science | 9-12 | Y | ap | 3184T1 |  | cs star | Counts as 4th-year math after AP Calculus (*).
 9828TH | Computer Simulation and Game Design TJ AV | Computer Science | 11-12 | S | av | 318561 |  | star | Counts as 4th-year math after AP Calculus (*).
 319916 | Computer Vision 1 TJ AV | Computer Science | 11-12 | S | av | 318561 |  | star | Counts as 4th-year math after AP Calculus (*).
 319917 | Computer Vision 2 TJ AV | Computer Science | 11-12 | S | av | 319916 |  | star | Counts as 4th-year math after AP Calculus (*).

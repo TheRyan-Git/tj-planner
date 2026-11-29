@@ -31,7 +31,7 @@ const ICONS = {
     SUCCESS: ["fas fa-check-circle", "#18794e", "OK"],
     FAILURE: ["fas fa-times-circle", "#c62828", "Missing"],
     CONDITIONAL: ["fas fa-exclamation-circle", "#b35c00", "Unusual"],
-    TEST: ["fas fa-file-alt", "#1a5fb4", "Test"],
+    TEST: ["fas fa-clipboard-check", "#1a5fb4", "Test"],
     APPROVE: ["fas fa-eye", "#1a5fb4", "Approval"],
     ADDITIONAL: ["fas fa-plus-circle", "#1a5fb4", "Extra"],
     LOADING: ["fas fa-spinner", "black", "Loading"]

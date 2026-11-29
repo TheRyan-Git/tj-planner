@@ -11,7 +11,8 @@ It looks and works the same as the original by [Daniel Fu (greenturtle1134)](htt
 - See which senior labs you qualify for.
 - Fill in the graduation-requirement checkboxes.
 - Enter middle-school credit.
-- Use the summer and online rows.
+- Use the Summer, Online and Skip tests rows. The grid shrinks to fit them on one screen.
+- Skip tests: CS Readiness Assessment (Foundations, counts for prerequisites, no credit) and FCPS World Languages Credit by Exam (levels 1-3, real credit).
 - Save/load, export, and autosave.
 
 > Unofficial. Not endorsed or verified by TJHSST or FCPS.
@@ -53,7 +54,7 @@ What's new since the 2020 data:
 - 2 PE credits
 - Economics & Personal Finance
 - AP Physics
-- A 4th (*) science
+- A 4th science: a (*) course, or a second physics (e.g. AP Physics C after AP Physics 1)
 - CS before 11th grade
 
 The old "RS1 first" rule is gone, because RS1 no longer exists.
@@ -95,7 +96,9 @@ Middle-school course codes live in `static/js/constants.js`.
 | Online / 8th course / summer rules | TJ Online Course Policy, TJ Summer School Policy (official) |
 | **Prerequisites, elective grade ranges, lab prerequisites** | **Best known.** The FCPS Course Catalog Online, which the original scraped, was returning errors in Nov 2026. Lab prerequisites were carried over from the original data. |
 
-Found something wrong? [Open a Data Inaccuracy issue](../../issues/new?template=data-inaccuracy.md).
+Found something wrong? Use **Report a problem** on the site (it attaches your schedule, version and device), or [open a Data Inaccuracy issue](../../issues/new?template=data-inaccuracy.md).
+
+To also get reports by email or a Google Form, set `PLANNER_FEEDBACK_EMAIL` or `PLANNER_FEEDBACK_FORM` when running `build.py` (for example as repository variables in the Pages workflow).
 
 ## Credits
 

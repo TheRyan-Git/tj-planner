@@ -20,6 +20,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="static/icon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="static/icon/favicon-16x16.png">
     <link rel="manifest" href="static/icon/site.webmanifest">
+    <script>window.__errors = []; window.addEventListener("error", function (e) { window.__errors.push(String(e.message || e).slice(0, 200)); });</script>
     <link rel="stylesheet" type="text/css" href="static/css/style.css?v={{ cache_key }}">
     <script>const DATA_VERSION = "{{ cache_key }}";</script>
     <!-- Same library versions as the original site, served from this repo so a dead CDN can't break the page. -->
@@ -47,7 +48,7 @@
         <div class="row">
             <h1 class="m-auto p-2" style="text-align: center">TJ Four Year Planner</h1>
         </div>
-        <div class="row"><p class="m-auto">By Daniel Fu | updated for {{ school_year }} by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a> | version <a href="{{ version_url }}">{{ version }}</a> | <a href="#helpModal" data-toggle="modal" data-target="#helpModal">How to use</a> | <a href="#a11y-modal" data-toggle="modal" data-target="#a11y-modal"><i class="fas fa-universal-access" aria-hidden="true"></i> Accessibility</a></p></div>
+        <div class="row"><p class="m-auto">By Daniel Fu | updated for {{ school_year }} by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a> | version <a href="{{ version_url }}">{{ version }}</a> | <a href="#helpModal" data-toggle="modal" data-target="#helpModal">How to use</a> | <a href="#a11y-modal" data-toggle="modal" data-target="#a11y-modal"><i class="fas fa-universal-access" aria-hidden="true"></i> Accessibility</a> | <a href="#report-modal" data-toggle="modal" data-target="#report-modal"><i class="fas fa-bug" aria-hidden="true"></i> Report a problem</a></p></div>
         <div id="main-row" class="row" style="height:calc(100% - 88px)"> <!--Irritatingly, flex seems to refuse to work on these, so I'll just have to force their heights.-->
             <div id="catalog__sidebar" class="col-md-3 h-100 d-flex flex-column align-items-stretch" ondragover="allowDrop(event)"
                 ondrop="toss(event)">
@@ -87,8 +88,10 @@
                                         {% if course.summer %}
                                             <abbr title="This course can be taken in summer school."><i class="fas fa-sun"></i></abbr>
                                         {% endif %}
-                                        {% if course.skiptest %}
-                                            <abbr title="You can take a test to skip the prerequisites of this course."><i class="fas fa-clipboard-list-alt"></i></abbr>
+                                        {% if course.testable == "placement" %}
+                                            <abbr title="Can be skipped with a placement test (no credit)."><i class="fas fa-clipboard-check" aria-hidden="true"></i></abbr>
+                                        {% elif course.testable == "credit" %}
+                                            <abbr title="Can be earned by FCPS Credit by Exam."><i class="fas fa-clipboard-check" aria-hidden="true"></i></abbr>
                                         {% endif %}
                                         {% if course.approval %}
                                             <abbr title="You can skip to this course with teacher approval."><i class="fas fa-eye"></i></abbr>
@@ -144,10 +147,13 @@
                 </button>
                 <div class="w-100 d-flex flex-row py-2">
                     <button class="btn btn-primary flex-fill mr-1" type="button" data-toggle="collapse" data-target="#row--summer" aria-expanded="false" aria-controls="row--summer">
-                        Show/hide summer
+                        Summer
                     </button>
                     <button class="btn btn-primary flex-fill ml-1" type="button" data-toggle="collapse" data-target="#row--online" aria-expanded="false" aria-controls="row--online">
-                        Show/hide online
+                        Online
+                    </button>
+                    <button class="btn btn-primary flex-fill ml-1" type="button" data-toggle="collapse" data-target="#row--skip" aria-expanded="false" aria-controls="row--skip">
+                        Skip tests
                     </button>
                 </div>
             </div>
@@ -196,6 +202,14 @@
                     </tr>
                     {% endfor %}
                     
+                    <tr id="row--skip" class="grid__row collapse">
+                        {% for column in range(4) %}
+                        <td class="grid__box p-1 grid__box--skip" ondrop="drop(event)" ondragover="allowDrop(event)"
+                            id="cell-k-{{loop.index}}">
+                            <div class="m-auto grid__hint text-secondary">Skip test</div>
+                        </td>
+                        {% endfor %}
+                    </tr>
                     <tr id="row--online" class="grid__row collapse">
                         {% for column in range(4) %}
                         <td class="grid__box p-1 grid__box--online" ondrop="drop(event)" ondragover="allowDrop(event)"
@@ -395,6 +409,8 @@
                 <tbody>
                     <tr><th scope="row">What do the icons mean?</th><td><i class="fas fa-check-circle" style="color:#18794e" aria-hidden="true"></i> All set.<br><i class="fas fa-exclamation-circle" style="color:#b35c00" aria-hidden="true"></i> Allowed, but not the usual grade for it.<br><i class="fas fa-times-circle" style="color:#c62828" aria-hidden="true"></i> Missing something. The reason is under the course name; tap the ✕ to see the courses you need.</td></tr>
                     <tr><th scope="row">Can I skip Foundations of CS?</th><td>Yes. Pass the CS Readiness Assessment (in Java, given in late spring) or get a 5 on AP CS A. You start in AP CS A, and that becomes your CS credit. An AP score by itself isn't credit.</td></tr>
+                    <tr><th scope="row">Can I test out of a language?</th><td>If you already speak one, the FCPS World Languages Credit by Exam can give you up to 3 credits. You get two tries per language, one per year. Ask your counselor to sign up.</td></tr>
+                    <tr><th scope="row">Where do skip tests go?</th><td>Turn on "Skip tests" under the course list. Foundations of CS there means you passed the CS Readiness Assessment (no credit). Language levels there count as credit by exam.</td></tr>
                     <tr><th scope="row">When does CS have to be done?</th><td>Before 11th grade. The summer after 10th is your last chance.</td></tr>
                     <tr><th scope="row">Can I skip a math level?</th><td>No. It goes Algebra 1 → Geometry HN → Algebra 2 HN → AP Precalc (AB or BC).</td></tr>
                     <tr><th scope="row">AB or BC?</th><td>Precalc AB leads to Calc AB. Precalc BC leads to Calc BC.</td></tr>
@@ -409,6 +425,7 @@
                     <tr><th scope="row">Chemistry in 9th?</th><td>Only if you're in AP Precalc or higher that year.</td></tr>
                     <tr><th scope="row">AP Physics 1 or C?</th><td>Same mechanics. Physics 1 is algebra-based. C needs calculus the same year: Calc AB for Mechanics, Calc BC for Mech + E&amp;M. You can take C in 10th.</td></tr>
                     <tr><th scope="row">AP Bio in 10th?</th><td>Yes, alongside Chemistry.</td></tr>
+                    <tr><th scope="row">What counts as 4th science?</th><td>A (*) course (AP Bio, AP Chem, AP Physics 2, APES) or a second physics, like AP Physics C after AP Physics 1. Other TJ science courses may count; ask your counselor.</td></tr>
                     <tr><th scope="row">What science senior year?</th><td>If you've taken AP Bio, AP Chem, APES, or two AP physics courses, your senior science has to be one of those APs.</td></tr>
                     <tr><th scope="row">How do course requests work?</th><td>Enter 7 credits and 6 alternates in StudentVUE, then meet with your counselor (Jan–Mar). Your picks lock after that meeting.</td></tr>
                     <tr><th scope="row">Can I change my schedule later?</th><td>Week 1: only fixes for mistakes. Week 2: level changes and drops. After that it's hard, and switching labs or swapping an elective you don't want isn't allowed.</td></tr>
@@ -462,6 +479,32 @@
           </div>
         </div>
     </div>
+    <div class="modal fade" id="report-modal" tabindex="-1" role="dialog" aria-labelledby="report-title" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title" id="report-title"><i class="fas fa-bug mr-1" aria-hidden="true"></i>Report a problem</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <label for="report-text" class="font-weight-bold mb-1">What went wrong?</label>
+                <textarea id="report-text" class="form-control" rows="4" placeholder="Example: AP Chemistry says I need Chemistry, but I took it last summer. Or: the page froze when I tapped Fill in."></textarea>
+                <div class="custom-control custom-checkbox mt-2">
+                    <input type="checkbox" class="custom-control-input" id="report-plan" checked>
+                    <label class="custom-control-label" for="report-plan">Include my schedule (as a link) so it can be checked</label>
+                </div>
+                <p class="small text-muted mt-2 mb-1">Also included: version, device and browser, and any error messages. No name or email unless you add it.</p>
+                <div class="d-flex flex-wrap mt-2" style="gap:6px">
+                    {% if feedback_email %}<button type="button" class="btn btn-primary" id="report-email"><i class="fas fa-envelope" aria-hidden="true"></i> Email it</button>{% endif %}
+                    {% if feedback_form %}<a class="btn btn-primary" id="report-form" href="{{ feedback_form }}" target="_blank" rel="noopener"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Feedback form</a>{% endif %}
+                    <button type="button" class="btn btn-outline-primary" id="report-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub issue</button>
+                    <button type="button" class="btn btn-outline-secondary" id="report-copy"><i class="fas fa-copy" aria-hidden="true"></i> Copy report</button>
+                </div>
+                <p class="small text-muted mt-2 mb-0">No GitHub account? Tap "Copy report" and text it to <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a>.</p>
+            </div>
+          </div>
+        </div>
+    </div>
     <div class="modal fade" id="helpModal" tabindex="-1" role="dialog" aria-labelledby="helpModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
@@ -480,7 +523,8 @@
                 <p>Drag courses from the list on the right into the grid. To delete a course, drag it from the grid back to the list. Hover over any symbol for details.</p>
                 <p>Semester (half-year) courses are marked by being half as tall as a normal one. You can fit two semester courses in one box.</p>
                 <p>Click the "Enter middle school courses..." button to record middle school courses you have taken that are eligable for credit in high school. (That means math and world languages.)</p>
-                <p>Click the "Show/hide summer" and "Show/hide online" buttons to display rows corresponding to the one period of summer classes and one online class you are allowed to take each year. Note that, for example, "Freshman Summer" refers to the summer before freshman year</p>
+                <p>The "Summer", "Online" and "Skip tests" buttons under the course list show extra rows. Summer and Skip tests in a year's column mean <em>before</em> that year (the Freshman column is the summer before 9th grade).</p>
+                <p><b>Skip tests:</b> put Foundations of CS there if you passed the CS Readiness Assessment. It counts as done for AP CS A, but gives no CS credit, so AP CS A becomes your CS credit. Put language levels there if you earned them on the FCPS World Languages Credit by Exam (up to 3 credits); those count as real credit.</p>
                 <p>Borders indicate whether the course is an AP (<b style="color: purple;">purple</b>) or post-AP (<b style="color: green">green</b>)</p>
                 <h5>What's new for {{ school_year }}</h5>
                 <p>The course list, prerequisites, required courses and graduation requirements now follow the <a href="https://tjhsst.fcps.edu/courseselection">{{ school_year }} TJHSST Course Selection Sheet and 4-Year Course Planning Sheet</a>. Each year has 7 periods (on Anchor Days you attend all seven). The course codes shown under each course are the codes you enter in SIS.</p>
@@ -492,7 +536,7 @@
                     <li><b>English 11 / US History</b> - English 11 HN or AP English Language; US/VA History HN or AP US History. The "Paired" versions (HUM II) must be taken together.</li>
                     <li><b>Physics</b> - AP Physics 1, AP Physics C: Mechanics (with Calc AB), or AP Physics C: Mech &amp; E&amp;M (with Calc BC). Physics C can be taken in 10th.</li>
                     <li><b>English 12 / Government</b> - English 12 HN, AP English Literature or AP English Language; US/VA Government HN or AP US Government. The "Paired" versions (HUM III) must be taken together.</li>
-                    <li><b>4th Science</b> - one science marked with an asterisk on the selection sheet (AP Biology, AP Chemistry, AP Physics 2 or AP Environmental Science).</li>
+                    <li><b>4th Science</b> - one science marked with an asterisk (AP Biology, AP Chemistry, AP Physics 2 or AP Environmental Science), or a second physics such as AP Physics C after AP Physics 1. TJ's diploma page only says the 4th credit comes from TJ science courses, so ask your counselor about others.</li>
                 </ul>
                 <p>Paired humanities courses (HUM I-III) are corequisites: a paired course shows a red X until its partner is in the same year.</p>
                 <h5>Templates</h5>
@@ -510,12 +554,13 @@
                 <p><b>2 PE credits</b> - Health and PE 9 and 10.</p>
                 <p><b>Economics &amp; Personal Finance</b> - Usually taken through Online Campus (school day), or as the Self-Directed EPF 8th course ($) in 9th-11th grade. AP Macro/Micro also fills this requirement.</p>
                 <p><b>AP Physics 1 or C</b> - The physics requirement on the {{ school_year }} sheet.</p>
-                <p><b>4th (*) science credit</b> - See above.</p>
+                <p><b>4th (*) science</b> - One course marked (*) (AP Biology, AP Chemistry, AP Physics 2, APES), or a second AP physics (like AP Physics C after AP Physics 1).</p>
                 <p><b>CS before 11th grade</b> - Foundations of Computer Science (or AP Computer Science A) has to be done before junior year. The summer after 10th is the last chance.</p>
                 <h5>Summer and online</h5>
                 <p>The summer row accepts Health &amp; PE, EPF, Foundations of CS, Geometry HN and world languages. Core courses only count from summer if FCPS offers them at the Honors/AP level, so check with your counselor first. Outside programs need an IS-158 form <em>before</em> you enroll.</p>
                 <p>The online row is for Online Campus: one course per year during the school day (no tuition), or an 8th course after school (tuition applies).</p>
                 <h5>Who made this?</h5>
+                <p>Found a problem? Use <a href="#report-modal" data-toggle="modal" data-target="#report-modal" data-dismiss="modal">Report a problem</a> at the top of the page.</p>
                 <p>The {{ school_year }} update was made by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a>, because the original site stopped working. Report problems with the update on <a href="{{ repo_url }}/issues/">its GitHub page</a>. The original author's notes are below.</p>
                 <p>Hi, I'm Daniel Fu, TJHSST class of 2021. I made this in Spring 2020 to help incoming students navigate the tangle of prerequisites and graduation requirements at TJ. (read: I got tired of answering my little sister's questions about course requirements for two hours and said "you know what, this could be handled with a couple lines of javascript.")</p>
                 <h5>I found a bug/have a feature request!</h5>

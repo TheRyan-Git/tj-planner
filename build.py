@@ -29,15 +29,18 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.10.3"  # bump when you publish a new data year or feature
+VERSION = "2.12.0"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
+# Where "Report a problem" sends reports. Leave blank to hide that option.
+FEEDBACK_EMAIL = os.environ.get("PLANNER_FEEDBACK_EMAIL", "")
+FEEDBACK_FORM_URL = os.environ.get("PLANNER_FEEDBACK_FORM", "")   # e.g. a Google Form link
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
 
 # Script load order matches the original asset bundle (plain .js first, then the former .coffee files).
 SCRIPTS = [
     "constants.js", "course_catalog.js", "gui.js", "interactivity.js", "prerequisites.js", "saving.js",
-    "grad_requirements.js", "navigation.js", "placeholder.js", "postload.js", "sort_labs.js", "tap.js", "a11y.js", "extras.js",
+    "grad_requirements.js", "navigation.js", "placeholder.js", "postload.js", "sort_labs.js", "tap.js", "a11y.js", "extras.js", "report.js",
 ]
 
 # (id, label, number of boxes). Logic lives in static/js/grad_requirements.js and prerequisites.js.
@@ -366,6 +369,12 @@ def convert(courses):
             "online": False,
             "online_only": online_only,
             "skiptest": False,
+            # Courses you can test out of (row "Skip tests"):
+            #   placement = CS Readiness Assessment: counts for prerequisites, no credit
+            #   credit    = FCPS World Languages Credit by Exam: real credit (levels 1-3)
+            "testable": ("placement" if c["code"] == "3184T1" else
+                         "credit" if c.get("lang") and c.get("langLevel", 9) <= 3 and "pre" not in c["tags"]
+                         else None),
             "approval": False,
             "description": desc,
             "tags": c["tags"],
@@ -485,9 +494,11 @@ def main():
     html = env.get_template("index.html").render(
         categories=info["categories"], categorized=categorized, courses=planner_courses, labs=labs,
         kebab=kebab, info=info, version=VERSION, cache_key=cache_key, version_url=version_url, requirements=REQUIREMENTS,
-        scripts=SCRIPTS, templates=[(k, t["name"]) for k, t in TEMPLATES.items()], school_year=SCHOOL_YEAR, maintainer=MAINTAINER, repo_url=REPO_URL, site_url=SITE_URL,
+        scripts=SCRIPTS, feedback_email=FEEDBACK_EMAIL, feedback_form=FEEDBACK_FORM_URL, templates=[(k, t["name"]) for k, t in TEMPLATES.items()], school_year=SCHOOL_YEAR, maintainer=MAINTAINER, repo_url=REPO_URL, site_url=SITE_URL,
     )
     (OUT / "index.html").write_text(html, encoding="utf-8")
+    report_js = OUT / "static" / "js" / "report.js"
+    report_js.write_text(report_js.read_text().replace("{{FEEDBACK_EMAIL}}", FEEDBACK_EMAIL))
     (OUT / ".nojekyll").write_text("")
     print(f"built {OUT.relative_to(ROOT)}/: {len(planner_courses)} courses, {len(labs)} labs, version {VERSION}")
 

@@ -4,6 +4,7 @@ function validate(grid, ms_courses) {
         past: new Set(ms_courses),
         present: new Set(ms_courses),
         past_equiv: new Set(),
+        noCredit: new Set(),
         present_equiv: new Set(),
         grad: grad,
         languages: {},
@@ -22,6 +23,15 @@ function validate(grid, ms_courses) {
         let year_results = [];
         let year = grid[location.year];
 
+        // Skip tests (taken before this year): they count as done for prerequisites.
+        // Placement tests (CS Readiness) give no credit; Credit by Exam does.
+        let skipped = year[9] || [];
+        addAll(state.present, state.present_equiv, [skipped]);
+        addAll(state.past, state.past_equiv, [skipped]);
+        skipped.forEach(function (id) {
+            if (courses[id].testable === "placement") { state.noCredit.add(id); }
+        });
+
         // Summer (the summer row of a year is the summer *before* that year)
         addAll(state.present, state.present_equiv, [year[0]]);
         location.index = 0;
@@ -38,11 +48,20 @@ function validate(grid, ms_courses) {
             year_results.push(checkBox(year[location.index], state, location));
         }
         addAll(state.past, state.past_equiv, main);
+        year_results.push(skipped.map(function () { return []; }));   // index 9: skip tests
         state.validity.push(year_results);
     }
 
     // Check conditions depending only on the final courses
-    grad = checkSimpleConditions(state.past, grad);
+    var credited = new Set([...state.past].filter(function (id) { return !state.noCredit.has(id); }));
+    grad = checkSimpleConditions(credited, grad);
+
+    // A second physics course (e.g. AP Physics C after AP Physics 1) is a 4th science
+    // credit: TJ's diploma page says the 4th science can be any TJ science course.
+    var physics = [...credited].filter(function (id) { return hasTag(courses[id], "phys") || hasTag(courses[id], "physhn"); });
+    if (grad.sci4 < 1 && physics.length >= 2) {
+        grad.sci4 = 1;
+    }
 
     // Check language condition
     state.past.forEach(function(id) {
