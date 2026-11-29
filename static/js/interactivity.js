@@ -13,6 +13,14 @@ function drop(event) {
 
     var id = event.dataTransfer.getData("text");
 
+    if (!validDrop(event)) {
+        var $t = $(event.target).closest("td.grid__box");
+        var dragged = courses[$("#" + id).attr("data-course-id")];
+        if ($t.length && dragged && typeof whyNotHere === "function") {
+            var why = whyNotHere($t, dragged);
+            if (why) { notify(why); }
+        }
+    }
     if (validDrop(event)) {
         if (id.startsWith("c")) {
             event.target.appendChild(document.getElementById(id));

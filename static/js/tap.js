@@ -135,6 +135,33 @@ function tapRemove() {
     }
 }
 
+// Plain-language reason a course can't go in a box
+function whyNotHere($box, course) {
+    var type = boxType($box);
+    if (type === 1 && !course.summer) {
+        return course.short_name + " can't be taken over the summer. Summer is for Health & PE, EPF, Foundations of CS, Geometry HN and world languages.";
+    }
+    if (type === 2 && !(course.online || course.online_only)) {
+        return "The online row is only for Online Campus courses.";
+    }
+    if (type === 0 && course.online_only) {
+        return course.short_name + " is an Online Campus course. Put it in the online row (Show/hide online).";
+    }
+    if ($box.hasClass("filled") || $box.children("#lab_placeholder").length) {
+        return "That period is your senior research lab.";
+    }
+    if ($box.children(".course").length) {
+        return "That box is full. Remove what's there first, or pick a highlighted box.";
+    }
+    return "";
+}
+
+// Show a reason but keep the current selection so you can tap another box
+function notifyKeep(sel, message) {
+    $("#tap-text").text(message).addClass("tap-problem");
+    if (typeof announce === "function") { announce(message); }
+}
+
 function tapSwap(newCourse) {
     var sel = tapSelection;
     var $box = sel.$el.parent();
@@ -156,6 +183,10 @@ function tapPlace($box) {
     if (!sel || !canPlace($box, sel.course, sel.$el)) {
         $box.addClass("tap-no");
         setTimeout(function () { $box.removeClass("tap-no"); }, 400);
+        if (sel) {
+            var why = whyNotHere($box, sel.course);
+            if (why) { notifyKeep(sel, why); }
+        }
         return;
     }
     var $placed = sel.$el;

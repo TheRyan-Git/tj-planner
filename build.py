@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.10.2"  # bump when you publish a new data year or feature
+VERSION = "2.10.3"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -60,8 +60,9 @@ DEPT_ORDER = [
 ]
 LEVELS = {"std", "hn", "ap", "post", "de", "av"}
 
-# Courses TJ accepts from summer school (TJ Summer School Policy): HPE and EPF.
-SUMMER_OK = {"730000", "740500", "612097", "6120SD"}
+# Courses that can go in the summer row: HPE, EPF, Foundations of CS (TJ summer school),
+# Geometry HN (FCPS summer, for incoming 9th graders), and world languages (non-AP).
+SUMMER_OK = {"730000", "740500", "612097", "6120SD", "3184T1", "314336"}
 
 # Senior research labs: prerequisites ("prereqs", any one group) and recommended courses
 # ("recommended", any one group). Carried over from the original planner's lab data and
@@ -361,7 +362,7 @@ def convert(courses):
                  for grp in c["coreq"]]) if g["ids"]],
             "prereqs": to_dnf(c["prereq"], c["coreq"], courses, keep, c["code"]),
             "equivalent": c["code"],
-            "summer": c["code"] in SUMMER_OK,
+            "summer": c["code"] in SUMMER_OK or (bool(c.get("lang")) and c["level"] != "ap" and "pre" not in c["tags"]),
             "online": False,
             "online_only": online_only,
             "skiptest": False,
