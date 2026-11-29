@@ -9,7 +9,11 @@ $(function(){
                 if (typeof(Storage) !== "undefined") {
                     let saved = localStorage.getItem("autosaved-2026-27");
                     if (saved) {
-                        loadString(saved);
+                        try {
+                            loadString(saved);
+                        } catch (e) {
+                            loadJSON(defaults.states.minimal);   // corrupt autosave: start fresh
+                        }
                     }
                     else {
                         loadJSON(defaults.states.minimal);

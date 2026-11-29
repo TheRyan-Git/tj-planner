@@ -58,7 +58,7 @@ td.grid__box > .course--semester:nth-of-type(2) {
 }
 
 #lab_placeholder.mentorship {
-    height: calc(300% + 1rem - 2px);
+    height: 100%;
     border-color: magenta;
     background: lightgoldenrodyellow;
 }
@@ -576,4 +576,13 @@ body.a11y-clickable .lab-choose,
 body.a11y-clickable #lab_placeholder {
     outline: 2px dashed #1a5fb4;
     outline-offset: -3px;
+}
+
+/* Narrow screens: hyphenate long words ("Precalcu-lus") instead of splitting anywhere */
+@media (max-width: 991.98px) {
+    .course {
+        overflow-wrap: break-word;
+        -webkit-hyphens: auto;
+        hyphens: auto;
+    }
 }

@@ -45,7 +45,25 @@ function getString() {
 }
 
 function loadString(string) {
-    loadJSON(JSON.parse(string));
+    var saved;
+    try {
+        saved = JSON.parse(string);
+        if (!saved || !saved.settings || !Array.isArray(saved.courses) || saved.courses.length !== 4) {
+            throw new Error("bad shape");
+        }
+    } catch (e) {
+        if (typeof notify === "function") {
+            notify("That saved schedule couldn't be read.");
+        }
+        throw e;
+    }
+    // Pad missing boxes so a cut-off save still loads
+    saved.courses = saved.courses.map(function (year) {
+        var y = Array.isArray(year) ? year.slice(0, 9) : [];
+        while (y.length < 9) { y.push([]); }
+        return y.map(function (box) { return Array.isArray(box) ? box : []; });
+    });
+    loadJSON(saved);
 }
 
 function saveToBox() {
@@ -53,7 +71,7 @@ function saveToBox() {
 }
 
 function loadFromBox() {
-    loadString($("#save-area").val());
+    try { loadString($("#save-area").val()); } catch (e) { /* message already shown */ }
 }
 
 function saveToClip() {
@@ -61,7 +79,9 @@ function saveToClip() {
 }
 
 function loadFromClip() {
-    navigator.clipboard.readText().then(clipText => loadString(clipText));
+    navigator.clipboard.readText().then(function (clipText) {
+        try { loadString(clipText); } catch (e) { /* message already shown */ }
+    });
 }
 
 function exportSummary() {

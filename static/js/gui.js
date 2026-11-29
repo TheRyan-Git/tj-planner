@@ -61,6 +61,17 @@ function onUpdate() {
     autosave();
 }
 
+function boxHasRoom($box, course) {
+    var contents = $box.children(".course");
+    if ($box.children("#lab_placeholder").length) {
+        return false;
+    }
+    if (contents.length === 0) {
+        return true;
+    }
+    return contents.length === 1 && contents.hasClass("course--semester") && course.semester;
+}
+
 function readCourses() {
     var result = [];
     for(var i = 0; i<4; i++){
@@ -79,9 +90,15 @@ function setCourses(course_list) {
             let contents = course_list[i][j];
             let $box = $("#" + getBoxId(j, i+1));
             $box.find(".course").not("#lab_placeholder").remove();
+            if ($box.hasClass("filled")) {
+                continue;   // covered by Research Practicum
+            }
             for(var k = 0; k<contents.length; k++) {
-                if (courses[contents[k]]) { // skip codes that are no longer offered
-                    $box.append(createCourseDraggable(courses[contents[k]]));
+                let course = courses[contents[k]];
+                // Skip codes that are no longer offered, and anything that wouldn't fit
+                // (old or hand-edited saves can have 3 courses in a box, etc.)
+                if (course && boxTypeAllowed(course, boxType($box)) && boxHasRoom($box, course)) {
+                    $box.append(createCourseDraggable(course));
                 }
             }
         }
@@ -115,7 +132,9 @@ function showStatus(validity, current_courses) {
 function updateBox($box, box_courses, results, location) {
     var to_update = $box.find(".course").not("#lab_placeholder");
     for(var i = 0; i<to_update.length; i++){
-        updateCourse(to_update[i].id, box_courses[i], results[i], location);
+        if (box_courses[i] && results[i]) {
+            updateCourse(to_update[i].id, box_courses[i], results[i], location);
+        }
     }
 }
 
