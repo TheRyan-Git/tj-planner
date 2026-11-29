@@ -12,7 +12,7 @@ It looks and works the same as the original by [Daniel Fu (greenturtle1134)](htt
 - Use the summer and online rows.
 - Save/load, export, and autosave.
 
-> Unofficial. Not endorsed or verified by TJHSST or FCPS. Check with your counselor.
+> Unofficial. Not endorsed or verified by TJHSST or FCPS.
 
 ## What changed from the original
 
