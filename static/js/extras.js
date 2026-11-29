@@ -93,7 +93,11 @@ $(function () {
         if (!courses[id]) {
             return;
         }
-        tapSelect(courses[id], null, $("#entry-" + id).add(this));
+        tapSelect(courses[id], null, $("#entry-" + id).add(this), {noScroll: true});
+        var entry = revealInCatalog(id, true);
+        if (entry && onSmallScreen()) {
+            entry.scrollIntoView({behavior: "smooth", block: "start"});
+        }
     });
 
     // Tap a graduation requirement to list the courses that count for it
@@ -170,3 +174,57 @@ function yearOfBox($box) {
     var id = ($box.attr("id") || "").split("-");
     return id.length === 3 ? parseInt(id[2]) - 1 : null;
 }
+
+// ---------------------------------------------------------------- senior research lab choice
+var chosenLab = null;
+var labStatus = {};
+var LAB_WORDS = {2: ["Recommended", "fas fa-check-circle", "#18794e"],
+                 1: ["Qualified", "fas fa-check-circle", "#18794e"],
+                 0: ["Not qualified yet", "fas fa-times-circle", "#c62828"]};
+
+function renderLab() {
+    var $ph = $("#lab_placeholder");
+    var base = $ph.hasClass("mentorship") ? "Mentorship" : "Senior Research Lab";
+    $ph.empty().append($("<span>", {"class": "lab-title", text: base}));
+    if (chosenLab && labs[chosenLab]) {
+        var st = LAB_WORDS[labStatus[chosenLab] == null ? 1 : labStatus[chosenLab]];
+        $ph.append($("<span>", {"class": "lab-choice"})
+            .append($("<i>", {"class": st[1], style: "color:" + st[2], "aria-hidden": "true"}))
+            .append(" " + labs[chosenLab].short_name)
+            .append($("<span>", {"class": "lab-choice-status", text: st[0]})));
+        $ph.attr("aria-label", base + ": " + labs[chosenLab].short_name + ", " + st[0]);
+    } else {
+        $ph.append($("<span>", {"class": "lab-choice lab-choice--empty", text: "Tap to choose a lab"}));
+        $ph.attr("aria-label", base + ": no lab chosen. Choose one in the Senior labs list.");
+    }
+    $(".lab-choose").each(function () {
+        var mine = $(this).attr("data-lab") === chosenLab;
+        $(this).toggleClass("btn-primary", mine).toggleClass("btn-outline-primary", !mine)
+            .text(mine ? "Chosen \u2713" : "Choose").attr("aria-pressed", mine);
+        $("#labs__" + $(this).attr("data-lab")).toggleClass("lab-chosen", mine);
+    });
+}
+
+$(function () {
+    $(document).on("click", ".lab-choose", function (e) {
+        e.stopPropagation();
+        var id = $(this).attr("data-lab");
+        chosenLab = (chosenLab === id) ? null : id;
+        onUpdate();
+        notify(chosenLab ? labs[id].short_name + " set as your senior lab." : "Lab choice cleared.", true);
+        if (onSmallScreen() && chosenLab) {
+            document.getElementById("grid").scrollIntoView({behavior: "smooth", block: "end"});
+        }
+    });
+    // Tap the lab box in the grid to go to the lab list
+    $("#grid").on("click", "#lab_placeholder", function (e) {
+        e.stopPropagation();
+        var list = document.getElementById("lab-list");
+        if (onSmallScreen()) {
+            list.scrollIntoView({behavior: "smooth", block: "start"});
+        }
+        $("#lab-list").addClass("flash");
+        setTimeout(function () { $("#lab-list").removeClass("flash"); }, 900);
+        notify("Pick a lab in the Senior labs list.");
+    });
+});

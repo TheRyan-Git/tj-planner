@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.9.0"  # bump when you publish a new data year or feature
+VERSION = "2.10.0"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -148,6 +148,7 @@ TEMPLATES = {
     "life_science": dict(
         name="Life science: AP Bio, DNA Science, Biotech lab",
         ms=dict(math="1", lang="chinese", lang_lvl="1"),
+        lab="4320T3",
         years=[
             {1: "113036", 2: "8403TJ", 3: "431036", 4: "3135TM", 5: "730000", 6: "582000", 7: "3184T1"},
             {1: "114036", 2: "222136", 3: "441036", 4: "316005", 5: "740500", 6: "583000", 7: "4370TJ",
@@ -422,12 +423,12 @@ def defaults(planner_courses):
         return out
 
     states = {"minimal": {
-        "settings": {"math": "0", "lang": "none", "lang_lvl": None, "epf": False, "mentorship": False},
+        "settings": {"math": "0", "lang": "none", "lang_lvl": None, "epf": False, "mentorship": False, "lab": None},
         "courses": [year(y) for y in range(4)],
     }}
     for key, t in TEMPLATES.items():
         states[key] = {
-            "settings": {**t["ms"], "epf": False, "mentorship": False},
+            "settings": {**t["ms"], "epf": False, "mentorship": False, "lab": t.get("lab")},
             "courses": template_years(key, t),
         }
     return {"states": states, "hints": HINTS}

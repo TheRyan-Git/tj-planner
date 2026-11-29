@@ -61,7 +61,7 @@ function notify(message, undoable) {
     }, 4000);
 }
 
-function tapSelect(course, $el, $highlight) {
+function tapSelect(course, $el, $highlight, opts) {
     clearTimeout(notifyTimer);
     tapClear();
     $("#tap-undo").hide();
@@ -102,7 +102,7 @@ function tapSelect(course, $el, $highlight) {
     if ($el && !window.matchMedia("(max-width: 991.98px)").matches) {
         revealInCatalog(course.id, true);
     }
-    if ($el === null && window.matchMedia("(max-width: 991.98px)").matches) {
+    if ($el === null && !(opts && opts.noScroll) && window.matchMedia("(max-width: 991.98px)").matches) {
         document.getElementById("grid").scrollIntoView({behavior: "smooth", block: "start"});
     }
 }
@@ -281,7 +281,7 @@ $(function () {
         }
         // Keyboard: Enter/Space acts like a tap on courses and boxes; Delete removes a placed course
         var $t = $(e.target);
-        if ((e.key === "Enter" || e.key === " ") && $t.is(".catalog__entry, #grid .course, #grid td.grid__box")) {
+        if ((e.key === "Enter" || e.key === " ") && $t.is(".catalog__entry, #grid .course, #grid td.grid__box, #lab_placeholder")) {
             e.preventDefault();
             $t.trigger("click");
         }

@@ -542,3 +542,38 @@ body.a11y-motion *::after {
 #tap-bar .btn {
     pointer-events: auto;
 }
+
+/* ---------------------------------------------------------------- chosen senior lab */
+#lab_placeholder {
+    cursor: pointer;
+}
+#lab_placeholder .lab-title {
+    display: block;
+    font-weight: 600;
+}
+#lab_placeholder .lab-choice {
+    display: block;
+    margin-top: 2px;
+    line-height: 1.2;
+}
+#lab_placeholder .lab-choice--empty {
+    font-style: italic;
+    color: #555;
+}
+#lab_placeholder .lab-choice-status {
+    display: block;
+    font-size: 0.8em;
+    color: #444;
+}
+tr.lab-chosen td {
+    font-weight: 600;
+    box-shadow: inset 0 2px 0 #0b5ed7, inset 0 -2px 0 #0b5ed7;
+}
+#lab-list.flash {
+    outline: 3px solid #f0ad00;
+}
+body.a11y-clickable .lab-choose,
+body.a11y-clickable #lab_placeholder {
+    outline: 2px dashed #1a5fb4;
+    outline-offset: -3px;
+}

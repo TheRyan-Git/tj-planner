@@ -4,7 +4,8 @@ function getSettings() {
         lang: $("#ms-lang").val(),
         lang_lvl: $("#ms-lang-level").val(),
         epf: $("#ms-epf-yes").prop("checked"),
-        mentorship: $("#mentorshipCheck").is(":checked")
+        mentorship: $("#mentorshipCheck").is(":checked"),
+        lab: chosenLab
     }; 
 }
 
@@ -19,6 +20,7 @@ function setSettings(settings) {
         $("#ms-epf-no").click();
     }
     $("#mentorshipCheck").prop("checked", settings.mentorship);
+    chosenLab = (settings.lab && labs[settings.lab]) ? settings.lab : null;
     updateMentorship();
 }
 

@@ -243,4 +243,6 @@ function showLabStats(labs) {
                 break;
         }
     }
+    labStatus = labs;
+    if (typeof renderLab === "function") { renderLab(); }
 }

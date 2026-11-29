@@ -14,6 +14,7 @@ setMentorship = function(state) {
     mentorBoxes.addClass("grid__box--joined");
     middleBox.append(placeholder);
     placeholder.text("Mentorship");
+    if (typeof renderLab === "function") { renderLab(); }
   } else {
     placeholder.removeClass("mentorship");
     mentorBoxes.removeClass("filled");
@@ -21,6 +22,7 @@ setMentorship = function(state) {
     mentorBoxes.removeClass("grid__box--joined");
     placeholderBox.append(placeholder);
     placeholder.text("Senior Research Lab");
+    if (typeof renderLab === "function") { renderLab(); }
   }
 };
 

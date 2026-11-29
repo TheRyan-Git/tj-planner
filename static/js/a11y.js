@@ -39,6 +39,7 @@ function labelGrid() {
         var lab = $box.children("#lab_placeholder").length ? "Senior research lab" : "";
         var contents = names.length ? names.join(" and ") : (lab || "empty");
         $box.attr({tabindex: "0", role: "button", "aria-label": boxLabel($box) + ": " + contents});
+        $box.children("#lab_placeholder").attr({tabindex: "0", role: "button"});
     });
 }
 
