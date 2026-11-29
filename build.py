@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.4.0"  # bump when you publish a new data year or feature
+VERSION = "2.4.1"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -149,7 +149,7 @@ TEMPLATES = {
              "online": "6120SD"},
             {1: "1150T1", 2: "231904", 3: "4573TJ", 4: "317004", 5: ["4320T6", "4320T7"], 6: "2996T1",
              7: ["4320T8", "4320T1"]},
-            {1: "116036", 2: "244504", 3: "4470TJ", 4: "319204", 6: "4420T6", 7: "290204"},
+            {1: "116036", 2: "244504", 3: "4470TJ", 4: "319204", 6: "4621T2", 7: "290204"},
         ]),
     "language_switch": dict(
         name="Switch languages: Spanish before TJ, Chinese 1-3",

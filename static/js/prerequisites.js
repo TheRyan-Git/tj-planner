@@ -103,6 +103,12 @@ function checkCourse(course_id, other, state, location) {
         state.grad.cs = 1;
     }
 
+    // Chemistry in 9th grade (or the summer before) needs AP Precalc or higher by then
+    if (course_id === CHEMISTRY && location.year === 0 &&
+        !PRECALC_OR_HIGHER.some(function (id) { return state.present.has(id); })) {
+        return PRECALC_OR_HIGHER.slice(0, 2).map(function (id) { return [id]; });
+    }
+
     // Update the status
     return checkTree(course.prereqs, state, other);
 }

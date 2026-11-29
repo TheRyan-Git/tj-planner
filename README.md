@@ -36,7 +36,7 @@ What's new since the 2020 data:
 **Graduation requirements** follow the 2026-27 planning sheet and [TJ diploma requirements](https://tjhsst.fcps.edu/tjhsst-diploma-requirements):
 - 4 math credits
 - AP Calculus
-- 4th social studies (a non-AP "satisfies World History 1" course)
+- 4th social studies (AP Human Geography or a "satisfies World History 1" course)
 - 3 levels of one language
 - 2 PE credits
 - Economics & Personal Finance

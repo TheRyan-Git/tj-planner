@@ -44,7 +44,7 @@
 122013 | Broadcast Journalism 3 HN | English | 11-12 | Y | hn | 122012 |  |  | 
 122014 | Broadcast Journalism 4 HN | English | 12 | Y | hn | 122013 |  |  | 
 # ---------------------------------------------------------------- SOCIAL STUDIES
-221204 | AP Human Geography | Social Studies | 9-12 | Y | ap |  |  | wh | 
+221204 | AP Human Geography | Social Studies | 9-12 | Y | ap |  |  | wh ss4 | Counts as 4th social studies.
 222136 | World History & Geography 2 HN | Social Studies | 10 | Y | hn |  |  | wh2 | 
 234004 | AP World History (Stand Alone) | Social Studies | 10-12 | Y | ap |  |  | wh2 | 
 234003 | AP World History (Paired with AP Seminar) | Social Studies | 10 | Y | ap |  | 982003 | wh2 hum | HUM I: take with 982003.
@@ -73,13 +73,13 @@
 # ---------------------------------------------------------------- SCIENCE
 431036 | Biology 1 HN | Science | 9 | Y | hn |  |  | sci bio ibet | 
 4370TJ | AP Biology | Science | 10-12 | Y | ap | 431036 | 441036 | sci star | Counts as 4th science (*).
-441036 | Chemistry 1 HN | Science | 9-12 | Y | hn |  |  | sci chem | 
+441036 | Chemistry 1 HN | Science | 9-12 | Y | hn |  |  | sci chem | 9th grade only with AP Precalc or higher.
 4470TJ | AP Chemistry | Science | 11-12 | Y | ap | 441036 |  | sci star | Counts as 4th science (*).
 451036 | Physics 1 HN | Science | 11-12 | Y | hn |  |  | sci physhn | May not meet the physics requirement; ask your counselor.
 4573TJ | AP Physics 1 | Science | 11-12 | Y | ap |  |  | sci phys | 
 4574TJ | AP Physics 2 | Science | 12 | Y | ap | 4573TJ |  | sci star | Counts as 4th science (*).
-4575TJ | AP Physics C M | Science | 11-12 | Y | ap | 431036;441036 | 317004,317704,317707 | sci phys | Take with or after AP Calculus AB.
-4570TJ | AP Physics C M&EM | Science | 11-12 | Y | ap | 431036;441036 | 317704,317707 | sci phys | Take with or after AP Calculus BC.
+4575TJ | AP Physics C M | Science | 10-12 | Y | ap |  | 317004,317704,317707 | sci phys | Take with or after AP Calculus AB.
+4570TJ | AP Physics C M&EM | Science | 10-12 | Y | ap |  | 317704,317707 | sci phys | Take with or after AP Calculus BC.
 427004 | AP Environmental Science | Science | 10-12 | Y | ap |  |  | sci star | Counts as 4th science (*).
 422068 | Geospatial Analysis AV | Science | 10-12 | S | av |  |  | sci | 
 4220D3 | Geospatial Analysis DE | Science | 11-12 | S | de |  |  | sci tuition | Dual enrollment; tuition.
@@ -91,8 +91,8 @@
 4320T1 | Advanced Marine Biology TJ HN | Science | 10-12 | S | hn | 431036 |  | sci | 
 4320T6 | DNA Science 1 TJ HN | Science | 10-12 | S | hn | 441036 |  | sci | 
 4320T7 | DNA Science 2 TJ HN | Science | 10-12 | S | hn | 4320T6 |  | sci | 
-4320T8 | Neurobiology TJ AV | Science | 11-12 | S | av | 431036 |  | sci | 
-4420T6 | Organic Chemistry TJ AV | Science | 11-12 | Y | av | 441036 |  | sci | 
+4320T8 | Neurobiology TJ AV | Science | 11-12 | S | av | 4370TJ |  | sci | 
+4420T6 | Organic Chemistry TJ AV | Science | 11-12 | Y | av | 4470TJ |  | sci | 
 4610T6 | Bio-Nanotechnology TJ HN | Science | 10-12 | S | hn | 431036 |  | sci | 
 # ---------------------------------------------------------------- MATHEMATICS
 MSALG1 | Algebra 1 (taken before TJ) | Mathematics | 7-8 | Y | std |  |  | alg1 premath | Doesn't count toward the 4 math credits.

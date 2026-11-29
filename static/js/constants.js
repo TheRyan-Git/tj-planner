@@ -19,6 +19,10 @@ const LANGUAGE = {
     "spanish": ["551000", "552000", "553000"],
 };
 
+// Chemistry 1 HN in 9th grade is only for students in AP Precalculus or higher that year.
+const CHEMISTRY = "441036";
+const PRECALC_OR_HIGHER = ["316005", "3160TN", "3160TK", "316056", "317004", "317704", "317707"];
+
 // Corequisites are stored in prerequisite lists with this prefix.
 const COREQ_PREFIX = "+";
 
