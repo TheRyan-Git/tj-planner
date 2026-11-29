@@ -60,11 +60,15 @@ function createCourseDraggable(course) {
         "draggable": "true",
         "ondragstart": "dragStart(event)",
         "data-course-id": course.id,
-        "data-course-credit": course.equivalent
+        "data-course-credit": course.equivalent,
+        "data-course-name": course.short_name,
+        "tabindex": "0",
+        "role": "button",
+        "aria-label": course.short_name
     });
 
-    $course.append("<span class=\"course__status\"><abbr title=\"Loading prerequisites\"><i class=\"fas fa-spinner\"></i></abbr></span>");
-    $course.append(course.short_name);
+    $course.append("<span class=\"course__status\"><abbr title=\"Loading prerequisites\"><i class=\"fas fa-spinner\" aria-hidden=\"true\"></i></abbr></span>");
+    $course.append($("<span>", {"class": "course__name", text: course.short_name}));
 
     if (course.semester) {
         $course.addClass("course--semester");

@@ -30,18 +30,20 @@
 </head>
 
 <body>
+    <a class="skip-link" href="#grid">Skip to schedule grid</a>
+    <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <div id="page" class="container-fluid d-flex flex-column" style="height:calc(100vh - 9px);">
         <div class="row">
             <h1 class="m-auto p-2" style="text-align: center">TJ Four Year Planner</h1>
         </div>
-        <div class="row"><p class="m-auto">By Daniel Fu | updated for {{ school_year }} by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a> | version <a href="{{ version_url }}">{{ version }}</a> | <a href="#helpModal" data-toggle="modal" data-target="#helpModal">How to use</a></p></div>
+        <div class="row"><p class="m-auto">By Daniel Fu | updated for {{ school_year }} by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a> | version <a href="{{ version_url }}">{{ version }}</a> | <a href="#helpModal" data-toggle="modal" data-target="#helpModal">How to use</a> | <a href="#a11y-modal" data-toggle="modal" data-target="#a11y-modal"><i class="fas fa-universal-access" aria-hidden="true"></i> Accessibility</a></p></div>
         <div id="main-row" class="row" style="height:calc(100% - 88px)"> <!--Irritatingly, flex seems to refuse to work on these, so I'll just have to force their heights.-->
             <div id="catalog__sidebar" class="col-md-3 h-100 d-flex flex-column align-items-stretch" ondragover="allowDrop(event)"
                 ondrop="toss(event)">
                 <h2 class="m-auto p-2">Courses:</h2>
                 <div id="catalog__controls" class="m-1">
                     <div class="input-group m-1">
-                        <input id="search-box" type="text" class="form-control" placeholder="Enter name of course..." aria-label="Search terms">
+                        <input id="search-box" type="search" class="form-control" placeholder="Course name or code..." aria-label="Search courses by name or code">
                         <div class="input-group-append">
                           <button class="btn btn-outline-primary" type="button" onclick="onSearch()">Search</button>
                         </div>
@@ -58,7 +60,7 @@
                             {% endfor %}
                         </div>
                     </div>
-                    <span id="filter-status" class="m-1">Not filtering</span>
+                    <span id="filter-status" class="m-1" role="status">Not filtering</span>
                 </div>
                 <div id="catalog" class="m-2 p-1 border overflow-auto accordion">
                     {% for category, course_list in categorized %}
@@ -145,7 +147,7 @@
                         <button class="btn btn-warning font-weight-bold" type="button" data-toggle="modal" data-target="#tipsModal"><i class="fas fa-lightbulb mr-1"></i>Tips &amp; FAQ</button>
                     </div>
                 </div>
-                <table id="grid" class="m-2 w-100" style="height: calc(100% - 54px); table-layout:fixed; border-bottom: solid 1px black;">
+                <table id="grid" aria-label="Four-year schedule: columns are years, rows are periods" class="m-2 w-100" style="height: calc(100% - 54px); table-layout:fixed; border-bottom: solid 1px black;">
                     <tr id="grid__header">
                         <th>Freshman</th>
                         <th>Sophomore</th>
@@ -411,6 +413,49 @@
           </div>
         </div>
     </div>
+    <div class="modal fade" id="a11y-modal" tabindex="-1" role="dialog" aria-labelledby="a11y-title" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title" id="a11y-title"><i class="fas fa-universal-access mr-1" aria-hidden="true"></i>Accessibility</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="custom-control custom-switch mb-2">
+                    <input type="checkbox" class="custom-control-input" id="a11y-clickable">
+                    <label class="custom-control-label" for="a11y-clickable"><b>Show what's clickable</b><br><small class="text-muted">Outlines every course, box and button you can tap or click.</small></label>
+                </div>
+                <div class="custom-control custom-switch mb-2">
+                    <input type="checkbox" class="custom-control-input" id="a11y-words">
+                    <label class="custom-control-label" for="a11y-words"><b>Status words</b><br><small class="text-muted">Shows OK / Missing / Unusual next to each status icon.</small></label>
+                </div>
+                <div class="custom-control custom-switch mb-2">
+                    <input type="checkbox" class="custom-control-input" id="a11y-large">
+                    <label class="custom-control-label" for="a11y-large"><b>Larger text</b><br><small class="text-muted">Makes all text about 20% bigger.</small></label>
+                </div>
+                <div class="custom-control custom-switch mb-2">
+                    <input type="checkbox" class="custom-control-input" id="a11y-contrast">
+                    <label class="custom-control-label" for="a11y-contrast"><b>High contrast</b><br><small class="text-muted">Black on white, thicker borders, darker colors.</small></label>
+                </div>
+                <div class="custom-control custom-switch mb-2">
+                    <input type="checkbox" class="custom-control-input" id="a11y-readable">
+                    <label class="custom-control-label" for="a11y-readable"><b>Easy-to-read font</b><br><small class="text-muted">Uses Atkinson Hyperlegible, a font designed for low vision.</small></label>
+                </div>
+                <div class="custom-control custom-switch mb-2">
+                    <input type="checkbox" class="custom-control-input" id="a11y-motion">
+                    <label class="custom-control-label" for="a11y-motion"><b>Reduce motion</b><br><small class="text-muted">Turns off animations (also on if your device asks for reduced motion).</small></label>
+                </div>
+                <hr>
+                <p class="small mb-1"><b>Keyboard:</b> Tab to a course or box · Enter/Space selects or places · Delete removes · Esc cancels · <kbd>/</kbd> jumps to search.</p>
+                <p class="small mb-0"><b>Touch:</b> tap a course, then tap a highlighted box. Tap a course with ✕ to see why.</p>
+            </div>
+            <div class="modal-footer">
+              <button id="a11y-reset" type="button" class="btn btn-outline-secondary">Reset</button>
+              <button type="button" class="btn btn-primary" data-dismiss="modal">Done</button>
+            </div>
+          </div>
+        </div>
+    </div>
     <div class="modal fade" id="helpModal" tabindex="-1" role="dialog" aria-labelledby="helpModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
@@ -423,7 +468,8 @@
             <div class="modal-body">
                 <p><strong>Notice: THIS IS AN UNOFFICIAL PLANNER!</strong> It is not endorsed or verified by Thomas Jefferson High School or FCPS, and is provided as-is. Check with your counselor for any questions. There may be bugs - please don't sue me.</p>
                 <h5>Courses</h5>
-                <p><b>On a phone or tablet:</b> tap a course, then tap a highlighted box to place it. Tap a placed course to move it (tap a new box) or remove it.</p>
+                <p><b>On a phone or tablet:</b> tap a course, then tap a highlighted box to place it. Tap a placed course to move it (tap a new box) or remove it. A course with a red ✕ says why under its name; tap it for the full reason.</p>
+                <p><b>Keyboard:</b> Tab to a course or box, Enter selects or places, Delete removes, Esc cancels, "/" jumps to search. More options under "Accessibility" at the top.</p>
                 <p>Drag courses from the list on the right into the grid. To delete a course, drag it from the grid back to the list. Hover over any symbol for details.</p>
                 <p>Semester (half-year) courses are marked by being half as tall as a normal one. You can fit two semester courses in one box.</p>
                 <p>Click the "Enter middle school courses..." button to record middle school courses you have taken that are eligable for credit in high school. (That means math and world languages.)</p>

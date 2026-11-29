@@ -47,6 +47,11 @@ function onUpdate() {
     // Sort the labs
     sortLabs()
 
+    // Accessible names for grid boxes
+    if (typeof labelGrid === "function") {
+        labelGrid();
+    }
+
     // Update the save thing
     saveToBox();
     exportSummary();
@@ -111,11 +116,41 @@ function updateBox($box, box_courses, results, location) {
     }
 }
 
+function courseNameOf(id) {
+    return courses[id] ? courses[id].short_name : id;
+}
+
+// Short reason shown inside the box + full reason for tooltips, screen readers and the tap bar.
+function explainUnmet(course, result) {
+    var coreqs = new Set();
+    (course.prereqs || []).forEach(function (group) {
+        group.forEach(function (tok) {
+            if (tok.startsWith(COREQ_PREFIX)) { coreqs.add(tok.substring(COREQ_PREFIX.length)); }
+        });
+    });
+    if (course.id === CHEMISTRY && !coreqs.size && result.length && PRECALC_OR_HIGHER.indexOf(result[0][0]) !== -1) {
+        return {short: "9th grade needs AP Precalc+", full: "Chemistry in 9th grade needs AP Precalculus or higher the same year."};
+    }
+    var options = result.map(function (group) {
+        return group.map(function (id) {
+            return courseNameOf(id) + (coreqs.has(id) ? " (same year or earlier)" : " (earlier)");
+        }).join(" + ");
+    });
+    var shortFirst = result[0].map(courseNameOf).join(" + ");
+    var more = options.length > 1 ? " or " + (options.length - 1) + " other" + (options.length > 2 ? "s" : "") : "";
+    return {
+        short: "Needs " + shortFirst + more,
+        full: "Can't take yet. Needs " + options.join(", or ")
+    };
+}
+
 function updateCourse(id, course_id, result, location) {
     course = courses[course_id];
     if (result.length === 0) {
         if (!course.availability[location.year]) {
-            updateStatus(id, ICONS.CONDITIONAL, `This course is not typically taken in ${location.year+9}th grade, but this isn't a hard rule.`);
+            var grades = course.grades.join(", ");
+            updateStatus(id, ICONS.CONDITIONAL, `Not usually taken in ${location.year+9}th grade (offered: ${grades}). Not a hard rule.`, null,
+                         `Usually grade ${grades}`);
         } else {
             updateStatus(id, ICONS.SUCCESS, "Prerequisites are met.");
         }
@@ -130,16 +165,38 @@ function updateCourse(id, course_id, result, location) {
                 set.add(result[i][j]);
             }
         }
-        updateStatus(id, ICONS.FAILURE, "Prerequisites not met:\n" + treeToString(result) + "\nClick to view prerequisites", reqFilter(set));
+        var why = explainUnmet(course, result);
+        updateStatus(id, ICONS.FAILURE, why.full + "\nTap the \u2715 to list those courses.", reqFilter(set), why.short);
     }
 }
 
-function updateStatus(target_id, icon, text, clickFilter = null) {
-    $("#" + target_id).find("span").html("<abbr title=\"" + text + "\" style=\"color:" + icon[1] + ";\"><i class=\"" + icon[0] + "\"></i></abbr>");
+function updateStatus(target_id, icon, text, clickFilter = null, why = "") {
+    var $course = $("#" + target_id);
+    var $span = $course.find("span.course__status");
+    var name = $course.attr("data-course-name");
+    // Icon shape + a word, so status isn't shown by color alone
+    $span.html("<abbr title=\"" + text + "\" style=\"color:" + icon[1] + ";\"><i class=\"" + icon[0] + "\" aria-hidden=\"true\"></i></abbr>" +
+               "<span class=\"status-word\">" + icon[2] + "</span>");
+    $course.find(".course__why").remove();
+    if (why) {
+        $course.append($("<span>", {"class": "course__why", text: why}));
+    }
+    $course.attr({"data-status": icon[2], "data-why": text.split("\n")[0],
+                  "aria-label": name + ". " + icon[2] + ". " + text.split("\n")[0]});
+    $span.off("click");   // was re-bound on every update, firing the filter many times
     if (clickFilter) {
-        $("#" + target_id).find("span").click(function () {
-            filter(clickFilter);
+        $span.attr({role: "button", tabindex: "0", "aria-label": "Show prerequisites for " + name});
+        $span.on("click keydown", function (e) {
+            if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") { return; }
+            e.preventDefault();
+            e.stopPropagation();
+            filter(clickFilter, "Prerequisites for " + name);
+            if (window.matchMedia("(max-width: 991.98px)").matches) {
+                document.getElementById("catalog").scrollIntoView({behavior: "smooth", block: "start"});
+            }
         });
+    } else {
+        $span.removeAttr("role tabindex aria-label");
     }
 }
 

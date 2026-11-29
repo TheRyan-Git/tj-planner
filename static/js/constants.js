@@ -26,12 +26,13 @@ const PRECALC_OR_HIGHER = ["316005", "3160TN", "3160TK", "316056", "317004", "31
 // Corequisites are stored in prerequisite lists with this prefix.
 const COREQ_PREFIX = "+";
 
+// [icon, color, short word]. Each status has its own shape and word, not just a color.
 const ICONS = {
-    SUCCESS: ["fas fa-check-circle", "green"],
-    FAILURE: ["fas fa-times-circle", "red"],
-    CONDITIONAL: ["fas fa-check-circle", "orange"],
-    TEST: ["fas fa-file-alt", "blue"],
-    APPROVE: ["fas fa-eye", "blue"],
-    ADDITIONAL: ["fas fa-plus-circle", "blue"],
-    LOADING: ["fas fa-spinner", "black"]
+    SUCCESS: ["fas fa-check-circle", "#18794e", "OK"],
+    FAILURE: ["fas fa-times-circle", "#c62828", "Missing"],
+    CONDITIONAL: ["fas fa-exclamation-circle", "#b35c00", "Unusual"],
+    TEST: ["fas fa-file-alt", "#1a5fb4", "Test"],
+    APPROVE: ["fas fa-eye", "#1a5fb4", "Approval"],
+    ADDITIONAL: ["fas fa-plus-circle", "#1a5fb4", "Extra"],
+    LOADING: ["fas fa-spinner", "black", "Loading"]
 };

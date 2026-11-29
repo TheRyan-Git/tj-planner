@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.5.0"  # bump when you publish a new data year or feature
+VERSION = "2.6.0"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -37,7 +37,7 @@ SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.git
 # Script load order matches the original asset bundle (plain .js first, then the former .coffee files).
 SCRIPTS = [
     "constants.js", "course_catalog.js", "gui.js", "interactivity.js", "prerequisites.js", "saving.js",
-    "grad_requirements.js", "navigation.js", "placeholder.js", "postload.js", "sort_labs.js", "tap.js",
+    "grad_requirements.js", "navigation.js", "placeholder.js", "postload.js", "sort_labs.js", "tap.js", "a11y.js",
 ]
 
 # (id, label, number of boxes). Logic lives in static/js/grad_requirements.js and prerequisites.js.

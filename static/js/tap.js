@@ -35,7 +35,14 @@ function tapSelect(course, $el, $highlight) {
             targets++;
         }
     });
-    $("#tap-text").text(course.short_name + ": tap a highlighted box" + (targets ? "" : " (none free; show summer/online rows?)"));
+    var why = $el ? $el.attr("data-why") : "";
+    var problem = $el && $el.attr("data-status") && $el.attr("data-status") !== "OK";
+    var msg = course.short_name + (problem ? ": " + why.replace(/\.$/, "") : "") +
+        (targets ? ". Tap a highlighted box to " + ($el ? "move it." : "place it.") : ". No free box (try showing summer/online rows).");
+    $("#tap-text").text(msg).toggleClass("tap-problem", !!problem);
+    if (typeof announce === "function") {
+        announce(msg + ($el ? " Press Delete to remove." : ""));
+    }
     $("#tap-remove").toggle(!!$el);
     $("#tap-bar").addClass("show");
     if ($el === null && window.matchMedia("(max-width: 991.98px)").matches) {
@@ -45,9 +52,29 @@ function tapSelect(course, $el, $highlight) {
 
 function tapClear() {
     tapSelection = null;
+    $("#tap-text").removeClass("tap-problem");
     $(".tap-selected").removeClass("tap-selected");
     $(".tap-target").removeClass("tap-target");
     $("#tap-bar").removeClass("show");
+}
+
+function boxLabel($box) {
+    var id = $box.attr("id").split("-");   // cell-<row>-<col>
+    var year = ["Freshman", "Sophomore", "Junior", "Senior"][parseInt(id[2]) - 1];
+    var row = id[1] === "s" ? "summer" : id[1] === "o" ? "online" : "period " + id[1];
+    return year + ", " + row;
+}
+
+function tapRemove() {
+    if (tapSelection && tapSelection.$el) {
+        var name = tapSelection.course.short_name;
+        var $box = tapSelection.$el.parent();
+        tapSelection.$el.remove();
+        tapClear();
+        onUpdate();
+        if (typeof announce === "function") { announce(name + " removed."); }
+        $box.trigger("focus");
+    }
 }
 
 function tapPlace($box) {
@@ -57,13 +84,19 @@ function tapPlace($box) {
         setTimeout(function () { $box.removeClass("tap-no"); }, 400);
         return;
     }
-    if (sel.$el) {
-        $box.append(sel.$el);
+    var $placed = sel.$el;
+    if ($placed) {
+        $box.append($placed);
     } else {
-        $box.append(createCourseDraggable(sel.course));
+        $placed = createCourseDraggable(sel.course);
+        $box.append($placed);
     }
     tapClear();
     onUpdate();
+    if (typeof announce === "function") {
+        announce(sel.course.short_name + " placed in " + boxLabel($box) + ". " + ($placed.attr("data-why") || ""));
+    }
+    $placed.trigger("focus");
 }
 
 $(function () {
@@ -104,16 +137,22 @@ $(function () {
     });
 
     $("#tap-cancel").on("click", tapClear);
-    $("#tap-remove").on("click", function () {
-        if (tapSelection && tapSelection.$el) {
-            tapSelection.$el.remove();
-            tapClear();
-            onUpdate();
-        }
-    });
+    $("#tap-remove").on("click", tapRemove);
     $(document).on("keydown", function (e) {
-        if (e.key === "Escape") {
+        if (e.key === "Escape" && tapSelection) {
             tapClear();
+            if (typeof announce === "function") { announce("Cancelled."); }
+        }
+        // Keyboard: Enter/Space acts like a tap on courses and boxes; Delete removes a placed course
+        var $t = $(e.target);
+        if ((e.key === "Enter" || e.key === " ") && $t.is(".catalog__entry, #grid .course, #grid td.grid__box")) {
+            e.preventDefault();
+            $t.trigger("click");
+        }
+        if ((e.key === "Delete" || e.key === "Backspace") && $t.is("#grid .course:not(#lab_placeholder)")) {
+            e.preventDefault();
+            tapSelect(courses[$t.attr("data-course-id")], $t, $t);
+            tapRemove();
         }
     });
     // A drag-and-drop or a reload of the grid cancels any tap selection

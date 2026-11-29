@@ -245,3 +245,155 @@ td.grid__box.tap-no {
         font-size: 0.9rem;
     }
 }
+
+/* ---------------------------------------------------------------- accessibility */
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    src: url("../vendor/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    src: url("../vendor/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
+/* Skip link: visible only when focused with the keyboard */
+.skip-link {
+    position: absolute;
+    left: 8px;
+    top: -60px;
+    z-index: 2000;
+    background: #13294b;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+}
+.skip-link:focus {
+    top: 8px;
+    color: #fff;
+}
+
+/* Strong, always-visible keyboard focus (WCAG 2.4.7 / 2.4.11) */
+:focus-visible,
+.catalog__entry:focus,
+#grid .course:focus,
+#grid td.grid__box:focus {
+    outline: 3px solid #1a5fb4 !important;
+    outline-offset: 2px;
+}
+html {
+    scroll-padding-bottom: 90px;   /* keep focused items above the tap bar */
+}
+
+/* Reason a course can't go there, shown inside the box (visible on phones, no hover needed) */
+.course__why {
+    display: block;
+    font-size: 0.78em;
+    line-height: 1.2;
+    margin-top: 2px;
+    color: #9a1b1b;
+    font-weight: 600;
+}
+.course[data-status="Unusual"] .course__why {
+    color: #8a4b00;
+}
+#tap-text.tap-problem::before {
+    content: "\2715  ";
+    color: #ff9b9b;
+    font-weight: bold;
+}
+
+/* Status words (off by default; on in High contrast or with "Status words") */
+.status-word {
+    display: none;
+}
+body.a11y-words .status-word,
+body.a11y-contrast .status-word {
+    display: inline;
+    font-weight: 700;
+    font-size: 0.8em;
+    margin-left: 2px;
+}
+
+/* Bigger tap targets for small controls (WCAG 2.5.8: at least 24x24) */
+.catalog__entry__name a,
+.labs__row a,
+#mentorshipCheck {
+    display: inline-block;
+    min-width: 24px;
+    min-height: 24px;
+    text-align: center;
+}
+
+/* Show what's clickable */
+body.a11y-clickable .catalog__entry,
+body.a11y-clickable #grid .course:not(#lab_placeholder),
+body.a11y-clickable #grid td.grid__box,
+body.a11y-clickable .course__status[role=button],
+body.a11y-clickable a,
+body.a11y-clickable .btn,
+body.a11y-clickable select,
+body.a11y-clickable input {
+    outline: 2px dashed #1a5fb4;
+    outline-offset: -3px;
+}
+body.a11y-clickable a {
+    text-decoration: underline;
+}
+
+/* Larger text */
+body.a11y-large {
+    font-size: 1.2rem;
+}
+body.a11y-large .course {
+    font-size: 0.95rem;
+}
+
+/* High contrast */
+body.a11y-contrast {
+    background: #fff;
+    color: #000;
+}
+body.a11y-contrast .course,
+body.a11y-contrast td.grid__box,
+body.a11y-contrast .catalog__entry {
+    border-width: 2px;
+    border-color: #000;
+    color: #000;
+}
+body.a11y-contrast .course--ap { border: 3px solid #4b0082; }
+body.a11y-contrast .course--post-ap { border: 3px solid #00521f; }
+body.a11y-contrast .grid__hint { color: #333 !important; }
+body.a11y-contrast a { color: #0b3d91; text-decoration: underline; }
+body.a11y-contrast .table-success { background-color: #b7e4c7 !important; }
+body.a11y-contrast .table-danger { background-color: #f5b7b1 !important; }
+
+/* Easy-to-read font */
+body.a11y-readable,
+body.a11y-readable .btn,
+body.a11y-readable input,
+body.a11y-readable select {
+    font-family: "Atkinson Hyperlegible", Verdana, sans-serif;
+    letter-spacing: 0.01em;
+}
+
+/* Reduce motion */
+body.a11y-motion *,
+body.a11y-motion *::before,
+body.a11y-motion *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+@media (max-width: 991.98px) {
+    .course__why {
+        font-size: 0.68rem;
+    }
+}
