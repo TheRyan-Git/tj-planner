@@ -33,7 +33,7 @@ function afterUpdate() {
             });
         }
         if (year === 3) {
-            credits += 1 + $("#grid td.grid__box.filled").length;   // research lab (+2 if Mentorship)
+            credits += 1 + $("#grid td.grid__box.filled").length;   // research lab (+2 for Research Practicum)
         }
         $("#credits-" + name).text(credits + "/7")
             .toggleClass("full", credits === 7)
@@ -184,7 +184,15 @@ var LAB_WORDS = {2: ["Recommended", "fas fa-check-circle", "#18794e"],
 
 function renderLab() {
     var $ph = $("#lab_placeholder");
-    var base = $ph.hasClass("mentorship") ? "Mentorship" : "Senior Research Lab";
+    if ($ph.hasClass("mentorship")) {
+        $ph.empty().append($("<span>", {"class": "lab-title", text: "Research Practicum"}))
+            .append($("<span>", {"class": "lab-choice", text: "Mentorship program"}))
+            .attr("aria-label", "Research Practicum (mentorship program)");
+        $(".lab-choose").removeClass("btn-primary").addClass("btn-outline-primary").text("Choose").attr("aria-pressed", false);
+        $(".labs__row").removeClass("lab-chosen");
+        return;
+    }
+    var base = "Senior Research Lab";
     $ph.empty().append($("<span>", {"class": "lab-title", text: base}));
     if (chosenLab && labs[chosenLab]) {
         var st = LAB_WORDS[labStatus[chosenLab] == null ? 1 : labStatus[chosenLab]];
@@ -210,6 +218,10 @@ $(function () {
         e.stopPropagation();
         var id = $(this).attr("data-lab");
         chosenLab = (chosenLab === id) ? null : id;
+        if (chosenLab && $("#mentorshipCheck").is(":checked")) {
+            $("#mentorshipCheck").prop("checked", false);
+            setMentorship(false);
+        }
         onUpdate();
         notify(chosenLab ? labs[id].short_name + " set as your senior lab." : "Lab choice cleared.", true);
         if (onSmallScreen() && chosenLab) {

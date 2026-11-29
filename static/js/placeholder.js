@@ -13,7 +13,7 @@ setMentorship = function(state) {
     placeholderBox.addClass("grid__box--joined");
     mentorBoxes.addClass("grid__box--joined");
     middleBox.append(placeholder);
-    placeholder.text("Mentorship");
+    placeholder.text("Research Practicum");
     if (typeof renderLab === "function") { renderLab(); }
   } else {
     placeholder.removeClass("mentorship");
@@ -27,6 +27,9 @@ setMentorship = function(state) {
 };
 
 updateMentorship = function() {
+  if ($("#mentorshipCheck").is(":checked") && typeof chosenLab !== "undefined") {
+    chosenLab = null;   // Research Practicum replaces the lab
+  }
   setMentorship($("#mentorshipCheck").is(":checked"));
   return onUpdate();
 };

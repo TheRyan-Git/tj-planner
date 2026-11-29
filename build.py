@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.10.0"  # bump when you publish a new data year or feature
+VERSION = "2.10.1"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -76,7 +76,6 @@ LAB_INFO = {
     "4520T4": dict(prereqs=[["4570TJ"], ["4575TJ"]], recommended=[["4520T9"], ["319862"]]),
     "4610T1": dict(prereqs=[], recommended=[["4320T6"], ["9828T8"], ["8478TJ"], ["4470TJ"], ["4320TT"]]),
     "9826R4": dict(prereqs=[], recommended=[["9828J1"], ["8478TJ"], ["9826T8"], ["9828T8"]]),
-    "9828R4": dict(prereqs=[], recommended=[]),
 }
 
 # Every grid and template uses the same rows, so subjects line up across years:
@@ -379,8 +378,8 @@ def convert_labs(courses):
     by_code = {c["code"]: c for c in courses}
     labs = {}
     for c in courses:
-        if c["dept"] != "Senior Research":
-            continue
+        if c["dept"] != "Senior Research" or c["code"] == "9828R4":
+            continue   # Research Practicum is the "Research Practicum (Mentorship)?" checkbox, not a lab
         info = LAB_INFO.get(c["code"], dict(prereqs=[], recommended=[]))
         labs[c["code"]] = {
             "num": c["code"],
