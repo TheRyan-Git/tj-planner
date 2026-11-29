@@ -90,6 +90,7 @@ function loadFromClip() {
 function exportSummary() {
     var text = getScheduleString(readCourses());
     if ($("#export-gpa").is(":checked")) { text += "\n" + gpaExportText(); }
+    text += "\n\nMade with the unofficial TJ Four Year Planner (not affiliated with TJHSST or FCPS).";
     $("#export-area").text(text);
     $("#print-gpa").text($("#export-gpa").is(":checked") ? gpaExportText() : "");
 }

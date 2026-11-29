@@ -11,8 +11,8 @@
     <meta property="og:type" content="website"/>
     <meta property="og:url" content="{{ site_url }}"/>
     <meta property="og:image" content="{{ site_url }}static/img/preview.jpg"/>
-    <meta property="og:description" content="Plan your 4 years at TJ with the {{ school_year }} courses. Checks prerequisites and graduation requirements as you go."/>
-    <meta name="description" content="Unofficial TJHSST four year course planner, updated for {{ school_year }}.">
+    <meta property="og:description" content="Unofficial, student-made. Plan your 4 years at TJ with the {{ school_year }} courses. Checks prerequisites and graduation requirements as you go."/>
+    <meta name="description" content="Unofficial TJHSST four year course planner, updated for {{ school_year }}. Not affiliated with TJHSST or FCPS.">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -48,8 +48,9 @@
         <div class="row">
             <h1 class="m-auto p-2" style="text-align: center">TJ Four Year Planner</h1>
         </div>
-        <div class="row"><p class="m-auto">By Daniel Fu | updated for {{ school_year }} by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a> | version <a href="{{ version_url }}">{{ version }}</a> | <a href="#helpModal" data-toggle="modal" data-target="#helpModal">How to use</a> | <a href="#a11y-modal" data-toggle="modal" data-target="#a11y-modal"><i class="fas fa-universal-access" aria-hidden="true"></i> Accessibility</a> | <a href="#report-modal" data-toggle="modal" data-target="#report-modal"><i class="fas fa-bug" aria-hidden="true"></i> Report a problem</a></p></div>
-        <div id="main-row" class="row" style="height:calc(100% - 88px)"> <!--Irritatingly, flex seems to refuse to work on these, so I'll just have to force their heights.-->
+        <div class="row"><p class="m-auto">By <a href="https://github.com/greenturtle1134">Daniel Fu</a> | updated for {{ school_year }} by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a> | version <a href="{{ version_url }}">{{ version }}</a> | <a href="#helpModal" data-toggle="modal" data-target="#helpModal">How to use</a> | <a href="#a11y-modal" data-toggle="modal" data-target="#a11y-modal"><i class="fas fa-universal-access" aria-hidden="true"></i> Accessibility</a> | <a href="#report-modal" data-toggle="modal" data-target="#report-modal"><i class="fas fa-bug" aria-hidden="true"></i> Report a problem</a></p></div>
+        <div class="row"><p id="unofficial" class="m-auto small text-muted"><i class="fas fa-info-circle" aria-hidden="true"></i> Unofficial, student-made tool. Not made or endorsed by TJHSST or FCPS. Check your plan with your counselor and the official course catalog.</p></div>
+        <div id="main-row" class="row" style="height:calc(100% - 110px)"> <!--Irritatingly, flex seems to refuse to work on these, so I'll just have to force their heights.-->
             <div id="catalog__sidebar" class="col-md-3 h-100 d-flex flex-column align-items-stretch" ondragover="allowDrop(event)"
                 ondrop="toss(event)">
                 <h2 class="m-auto p-2">Courses:</h2>
@@ -606,9 +607,11 @@
                 <p>The summer row accepts Health &amp; PE, EPF, Foundations of CS, Geometry HN and world languages. Core courses only count from summer if FCPS offers them at the Honors/AP level, so check with your counselor first. Outside programs need an IS-158 form <em>before</em> you enroll.</p>
                 <p>The online row is for Online Campus: one course per year during the school day (no tuition), or an 8th course after school (tuition applies).</p>
                 <h5>Who made this?</h5>
+                <p><b>This is an unofficial, student-made tool. It is not made, run, or endorsed by TJHSST or FCPS.</b> Course data comes from public FCPS and TJ documents and may be out of date. Your counselor and the official FCPS course catalog have the final say.</p>
                 <p>Found a problem? Use <a href="#report-modal" data-toggle="modal" data-target="#report-modal" data-dismiss="modal">Report a problem</a> at the top of the page.</p>
                 <p>The {{ school_year }} update was made by <a href="https://github.com/{{ maintainer }}">{{ maintainer }}</a>, because the original site stopped working. Report problems with the update on <a href="{{ repo_url }}/issues/">its GitHub page</a>. The original author's notes are below.</p>
                 <p>Hi, I'm Daniel Fu, TJHSST class of 2021. I made this in Spring 2020 to help incoming students navigate the tangle of prerequisites and graduation requirements at TJ. (read: I got tired of answering my little sister's questions about course requirements for two hours and said "you know what, this could be handled with a couple lines of javascript.")</p>
+                <p class="small text-muted">(Daniel's contact info below is for his original 2020 version. For this version, use Report a problem.)</p>
                 <h5>I found a bug/have a feature request!</h5>
                 <p><a href="https://github.com/greenturtle1134/tj-planner/issues/">Submit an issue on Github</a>, email me at <a href="mailto:daniel.y.fu@gmail.com">daniel.y.fu@gmail.com</a>, or <a href="https://www.facebook.com/daniel.fu.395669">bother me on Facebook</a> (or comment on the post). Please check the <a href="https://github.com/greenturtle1134/tj-planner/issues/">issue list</a> to make sure you aren't reporting something already reported first. Or, if you feel enterprising, fork <a href="https://github.com/greenturtle1134/tj-planner">the repo</a> and fix it yourself.</p>
                 <h5>Your data is wrong!</h5>

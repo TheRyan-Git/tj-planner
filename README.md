@@ -4,6 +4,8 @@ The **TJ Four Year Planner**, which used to live at `4yearplan.sites.tjhsst.edu`
 
 Access it the planner here through [GitHub Pages under Ryan Ke (TheRyan-Git)](https://theryan-git.github.io/tj-planner/)
 
+> **Unofficial.** This is a student-made tool. It is not made, run, or endorsed by TJHSST or Fairfax County Public Schools. Course data comes from public documents and may be out of date; check your plan with your counselor and the official FCPS course catalog.
+
 It looks and works the same as the original by [Daniel Fu (greenturtle1134)](https://github.com/greenturtle1134/tj-planner):
 
 - Drag courses from the catalog into the Freshman–Senior grid.

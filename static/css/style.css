@@ -668,3 +668,5 @@ body.a11y-motion .modal-side .modal-dialog { transition: none; }
     #gpa-tab { display: none !important; }
     #print-gpa:not(:empty) { display: block !important; font-size: 9pt; white-space: pre-wrap; margin-top: 8px; border: none; }
 }
+
+#unofficial { font-size: 0.8rem; margin-top: -4px; margin-bottom: 2px; text-align: center; }
