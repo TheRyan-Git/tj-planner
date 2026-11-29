@@ -115,3 +115,8 @@ td.grid__box.grid__box--joined {
 .course {
     overflow-wrap: anywhere;
 }
+
+#tips-table th {
+    width: 30%;
+    white-space: nowrap;
+}

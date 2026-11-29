@@ -111,7 +111,7 @@
                                         {% endif %}
                                     </p>
                                     <p><strong>Offered:</strong> {{ course.grades|join(', ') }}</p>
-                                    <p><strong>Description:</strong> {{ course.description }}</p>
+                                    {% if course.description %}<p><strong>Note:</strong> {{ course.description }}</p>{% endif %}
                                 </div>
                             </div>
                         {% endfor %}
@@ -142,6 +142,7 @@
                     </select>
                     <div class="input-group-append">
                         <button class="btn btn-primary" type="button" onclick="loadTemplate()">Fill in</button>
+                        <button class="btn btn-warning font-weight-bold" type="button" data-toggle="modal" data-target="#tipsModal"><i class="fas fa-lightbulb mr-1"></i>Tips &amp; FAQ</button>
                     </div>
                 </div>
                 <table id="grid" class="m-2 w-100" style="height: calc(100% - 54px); table-layout:fixed; border-bottom: solid 1px black;">
@@ -243,7 +244,7 @@
                                                 None
                                             {% endif %}
                                         </p>
-                                        <p><strong>Description:</strong> {{ labs[lab].description }}</p>
+                                        {% if labs[lab].description %}<p><strong>Note:</strong> {{ labs[lab].description }}</p>{% endif %}
                                     </div>
                                 </td>
                                 <td class="labs__status">Loading...</td>
@@ -375,6 +376,41 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="tipsModal" tabindex="-1" role="dialog" aria-labelledby="tipsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title" id="tipsModalLabel"><i class="fas fa-lightbulb text-warning mr-1"></i>Tips &amp; FAQ</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+              <table class="table table-sm table-striped mb-2" id="tips-table">
+                <tbody>
+                    <tr><th scope="row">Skip Foundations of CS?</th><td>Pass the CS Readiness Assessment (late spring, Java) or score a 5 on AP CS A, then start in AP CS A. It earns your CS credit; the AP exam alone doesn't.</td></tr>
+                    <tr><th scope="row">When is CS due?</th><td>One CS credit before junior year.</td></tr>
+                    <tr><th scope="row">Skip a math level?</th><td>No. Algebra 1 → Geometry HN → Algebra 2 HN → AP Precalc AB or BC.</td></tr>
+                    <tr><th scope="row">AB or BC?</th><td>AP Precalc AB → Calc AB. AP Precalc BC → Calc BC.</td></tr>
+                    <tr><th scope="row">Summer math?</th><td>Only Geometry HN (FCPS), for incoming 9th graders who finished Algebra 1.</td></tr>
+                    <tr><th scope="row">Summer courses?</th><td>FCPS Honors/AP only for core credit. Non-FCPS needs an IS-158 approved first. One advancement course per summer (Self-Directed EPF can be added).</td></tr>
+                    <tr><th scope="row">Middle school credit?</th><td>HS math and language courses count for credit and GPA. Parents can ask to remove them within 9 weeks of 9th grade (then no credit).</td></tr>
+                    <tr><th scope="row">Language?</th><td>3 levels of one language. Middle school levels count. 2 + 2 doesn't.</td></tr>
+                    <tr><th scope="row">EPF?</th><td>Self-Directed EPF (8th course, $130, grades 9-11), Online Campus EPF, or AP Macro/Micro.</td></tr>
+                    <tr><th scope="row">8th course?</th><td>One per year, after school, $680. Electives only, except EPF. HPE 10 can't be an 8th course.</td></tr>
+                    <tr><th scope="row">Online Campus?</th><td>One per year as one of your 7. Free. Weekly evening meeting; off-campus period.</td></tr>
+                    <tr><th scope="row">4th social studies?</th><td>One non-AP course marked "Counts as 4th social studies". AP Human Geography doesn't count.</td></tr>
+                    <tr><th scope="row">AP Physics 1 or C?</th><td>Same mechanics. C M needs Calc AB with it; C M&amp;EM needs Calc BC with it.</td></tr>
+                    <tr><th scope="row">Senior science?</th><td>Already took AP Bio, AP Chem, APES or a 2nd AP physics? Then 12th-grade science must be one of those APs.</td></tr>
+                    <tr><th scope="row">AP Bio in 10th?</th><td>Yes, with Chemistry the same year.</td></tr>
+                    <tr><th scope="row">Bio + Chem in 9th?</th><td>Possible but heavy. Ask your counselor.</td></tr>
+                    <tr><th scope="row">Course requests?</th><td>7 credits + 6 alternates in StudentVUE, then a 10-20 min advising meeting (Jan-Mar). Requests lock after advising.</td></tr>
+                    <tr><th scope="row">Change later?</th><td>Week 1: errors only. Week 2: level changes and drops. Lab switches and elective preference changes after week 2 aren't approved.</td></tr>
+                </tbody>
+              </table>
+              <p class="small text-muted mb-0">Sources: <a href="https://tjhsst.fcps.edu/tjhsst-diploma-requirements">diploma requirements</a>, <a href="https://tjhsst.fcps.edu/FAQ">TJ FAQs</a>, <a href="https://tjhsst.fcps.edu/academics/computer-science">CS</a>, <a href="https://tjhsst.fcps.edu/tjhsst-online-course-policy">online</a>, <a href="https://tjhsst.fcps.edu/summer-school-policy">summer</a>, <a href="https://tjhsst.fcps.edu/schedule-change-policy">schedule change</a> policies. Unofficial; confirm with your counselor.</p>
+            </div>
+          </div>
+        </div>
+    </div>
     <div class="modal fade" id="helpModal" tabindex="-1" role="dialog" aria-labelledby="helpModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
@@ -395,7 +431,7 @@
                 <h5>What's new for {{ school_year }}</h5>
                 <p>The course list, prerequisites, required courses and graduation requirements now follow the <a href="https://tjhsst.fcps.edu/courseselection">{{ school_year }} TJHSST Course Selection Sheet and 4-Year Course Planning Sheet</a>. Each year has 7 periods (on Anchor Days you attend all seven). The course codes shown under each course are the codes you enter in SIS.</p>
                 <h5>Required Courses</h5>
-                <p>The courses already in the grid (English 9, Biology 1, Design &amp; Technology, Health &amp; PE 9, Chemistry 1 and Health &amp; PE 10) are required and need to be where they are. The gray hints mark the places where you have a choice of which course to take:</p>
+                <p>The courses already in the grid (English 9, Biology 1, Design &amp; Technology, Health &amp; PE 9, Chemistry 1 and Health &amp; PE 10) are required. Rows are kept by subject: 1 English, 2 Social studies, 3 Science, 4 Math, 5 Health &amp; PE / Senior Lab, 6 World language, 7 Elective. Gray hints mark where you choose:</p>
                 <ul>
                     <li><b>English / AP Seminar</b> - English 10 HN, or AP Seminar (stand-alone, or paired with AP World History as HUM I).</li>
                     <li><b>World History</b> - World History &amp; Geography 2 HN or AP World History.</li>
@@ -414,7 +450,7 @@
                 <p>This isn't a list of all the graduation requirements, I'm not listing the ones covered by the required courses (such as 4 years of English, Biology, Chemistry or Design &amp; Technology). See the <a href="https://tjhsst.fcps.edu/tjhsst-diploma-requirements">TJ diploma requirements</a> for the full list.</p>
                 <p><b>4 Math credits</b> - Not including Algebra 1. You must also take math every year at TJ.</p>
                 <p><b>AP Calculus AB or BC</b> - Every TJ student's math sequence must reach AP Calculus.</p>
-                <p><b>4th social studies credit</b> - On top of World History 2, US/VA History and US/VA Government. This must be AP Human Geography or one of the TJ courses that "satisfy World History 1" (African American History, Ancient &amp; Classical Civilizations, History of Science, or the semester electives like Law and Society). Other AP social studies courses don't count.</p>
+                <p><b>4th social studies</b> - One non-AP course marked "Counts as 4th social studies" (e.g. History of Science, Ancient &amp; Classical Civilizations, or two semester electives). AP courses don't count.</p>
                 <p><b>3 years of a language</b> - Three consecutive levels of the <strong>same</strong> language. FCPS allows 2 years of 2 languages but the <strong>TJ diploma does not</strong>. Middle school years count!</p>
                 <p><b>2 PE credits</b> - Health and PE 9 and 10.</p>
                 <p><b>Economics &amp; Personal Finance</b> - Usually taken through Online Campus (school day), or as the Self-Directed EPF 8th course ($) in 9th-11th grade. AP Macro/Micro also fills this requirement.</p>

@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.3.0"  # bump when you publish a new data year or feature
+VERSION = "2.4.0"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.github.io/tj-planner/")
@@ -79,77 +79,85 @@ LAB_INFO = {
     "9828R4": dict(prereqs=[], recommended=[]),
 }
 
-# Starting grid: courses[year][box], box 0 = summer, 1-7 = periods, 8 = online.
+# Every grid and template uses the same rows, so subjects line up across years:
+#   1 English | 2 Social studies (Design & Tech in 9th) | 3 Science | 4 Math
+#   5 Health & PE (9th-10th), elective (11th), Senior Research Lab (12th, fixed)
+#   6 World language (or elective) | 7 Elective
+# courses[year][box]: box 0 = summer, 1-7 = rows above, 8 = online.
 MINIMAL = {
-    0: {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000"},   # English 9, Biology, Design & Tech, HPE 9 (IBET year)
-    1: {3: "441036", 4: "740500"},                             # Chemistry 1 HN, HPE 10
+    0: {1: "113036", 2: "8403TJ", 3: "431036", 5: "730000"},   # English 9, Design & Tech, Biology, HPE 9 (IBET)
+    1: {3: "441036", 5: "740500"},                             # Chemistry 1 HN, HPE 10
 }
-HINTS = [  # grey text in empty boxes where students choose between options
+HINTS = [  # grey text in empty boxes
     {"text": "English 10", "row": 1, "col": 2},
-    {"text": "World History", "row": 2, "col": 2},
     {"text": "English 11", "row": 1, "col": 3},
-    {"text": "US History", "row": 2, "col": 3},
-    {"text": "Physics", "row": 3, "col": 3},
     {"text": "English 12", "row": 1, "col": 4},
+    {"text": "World History", "row": 2, "col": 2},
+    {"text": "US History", "row": 2, "col": 3},
     {"text": "Government", "row": 2, "col": 4},
+    {"text": "Physics", "row": 3, "col": 3},
     {"text": "4th Science", "row": 3, "col": 4},
+    {"text": "Math", "row": 4, "col": 1},
+    {"text": "Math", "row": 4, "col": 2},
+    {"text": "Math", "row": 4, "col": 3},
+    {"text": "Math", "row": 4, "col": 4},
+    {"text": "Language", "row": 6, "col": 1},
 ]
 
-
-# Standard schedules for the "Start from a template..." menu.
-# Each year maps period (1-7) -> course code, or a list of two semester codes.
-# "summer" = summer before that year, "online" = Online Campus / 8th course.
-# Period 5 of senior year is the Senior Research Lab (leave it empty).
-# ms = middle school credit: math = how many of Geometry, Algebra 2, Precalc; lang/lang_lvl.
+# Standard schedules for the Template menu. Same rows as above.
+# A list = two semester courses in one period. "online" = Online Campus / 8th course.
+# ms = middle school credit: math = how many of Geometry, Algebra 2, Precalc; lang + lang_lvl.
 TEMPLATES = {
     "standard": dict(
-        name="Standard: Precalc AB → Calc AB, AP Physics 1",
+        name="Standard: Calc AB, AP Physics 1",
         ms=dict(math="1", lang="french", lang_lvl="2"),
         years=[
-            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3135TM", 6: "513000", 7: "3184T1"},
-            {1: "114036", 2: "222136", 3: "441036", 4: "740500", 5: "316005", 6: "318561", 7: "2219T1",
+            {1: "113036", 2: "8403TJ", 3: "431036", 4: "3135TM", 5: "730000", 6: "513000", 7: "3184T1",
              "online": "6120SD"},
-            {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317004", 5: "319204", 6: ["8478TJ", "8446TJ"], 7: "290204"},
-            {1: "116036", 2: "244036", 3: "4370TJ", 4: "317707", 6: ["919332", "919432"], 7: "280404"},
+            {1: "114036", 2: "222136", 3: "441036", 4: "316005", 5: "740500", 6: "318561", 7: "2219T1"},
+            {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317004", 5: ["8478TJ", "8446TJ"], 6: "290204",
+             7: ["919332", "919432"]},
+            {1: "116036", 2: "244036", 3: "4370TJ", 4: "317707", 6: "280404", 7: "922604"},
         ]),
     "accelerated": dict(
-        name="Accelerated STEM: Calc BC in 10th, AP Physics C, Multivariable",
+        name="Accelerated STEM: Calc BC in 10th, Physics C",
         ms=dict(math="2", lang="spanish", lang_lvl="2"),
         years=[
-            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3160TN", 6: "553000", 7: "3184T1"},
-            {1: "982003", 2: "234003", 3: "441036", 4: "740500", 5: "317704", 6: "318561", 7: "221204",
+            {1: "113036", 2: "8403TJ", 3: "431036", 4: "3160TN", 5: "730000", 6: "553000", 7: "3184T1"},
+            {1: "982003", 2: "234003", 3: "441036", 4: "317704", 5: "740500", 6: "318561", 7: ["2420T1", "2900T1"],
              "online": "6120SD"},
             {1: "119662", 2: "231905", 3: "4570TJ", 4: ["3178DE", "3198DE"], 5: "4470TJ", 6: ["319966", "319967"],
              7: ["3199T6", "3199T7"]},
-            {1: "119505", 2: "244506", 3: "4520T9", 4: ["3178D2", "317862"], 6: ["3199J1", "3199J2"], 7: "922604"},
+            {1: "119505", 2: "244506", 3: "4370TJ", 4: ["3178D2", "317862"], 6: ["3199J1", "3199J2"], 7: "4520T9"},
         ]),
     "humanities": dict(
-        name="Humanities (HUM I-III teamed), Calc AB, 4 years of Latin",
+        name="Humanities: HUM I-III, Calc AB, 4 yrs Latin",
         ms=dict(math="1", lang="latin", lang_lvl="1"),
         years=[
-            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3135TM", 6: "532000", 7: "3184T1",
+            {1: "113036", 2: "8403TJ", 3: "431036", 4: "3135TM", 5: "730000", 6: "532000", 7: "3184T1",
              "online": "6120SD"},
-            {1: "982003", 2: "234003", 3: "441036", 4: "740500", 5: "316005", 6: "533000", 7: "221204"},
-            {1: "119662", 2: "231905", 3: "4573TJ", 4: "317004", 5: "5340DE", 6: ["2420T1", "2900T1"], 7: "290204"},
+            {1: "982003", 2: "234003", 3: "441036", 4: "316005", 5: "740500", 6: "533000", 7: "2219T1"},
+            {1: "119662", 2: "231905", 3: "4573TJ", 4: "317004", 5: ["2420T1", "2900T1"], 6: "5340DE", 7: "290204"},
             {1: "119505", 2: "244506", 3: "427004", 4: "319204", 6: "537004", 7: "143000"},
         ]),
     "life_science": dict(
-        name="Life science: DNA Science, AP Bio/Chem, Biotech lab",
+        name="Life science: AP Bio, DNA Science, Biotech lab",
         ms=dict(math="1", lang="chinese", lang_lvl="1"),
         years=[
-            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3135TM", 6: "582000", 7: "3184T1"},
-            {1: "114036", 2: "222136", 3: "441036", 4: "740500", 5: "316005", 6: "583000", 7: ["4320T6", "4320T7"],
+            {1: "113036", 2: "8403TJ", 3: "431036", 4: "3135TM", 5: "730000", 6: "582000", 7: "3184T1"},
+            {1: "114036", 2: "222136", 3: "441036", 4: "316005", 5: "740500", 6: "583000", 7: "4370TJ",
              "online": "6120SD"},
-            {1: "1150T1", 2: "231904", 3: "4573TJ", 4: "317004", 5: "4470TJ", 6: ["4320T8", "4320T1"], 7: "2996T1"},
-            {1: "116036", 2: "244504", 3: "4370TJ", 4: "319204", 6: "4420T6", 7: "290204"},
+            {1: "1150T1", 2: "231904", 3: "4573TJ", 4: "317004", 5: ["4320T6", "4320T7"], 6: "2996T1",
+             7: ["4320T8", "4320T1"]},
+            {1: "116036", 2: "244504", 3: "4470TJ", 4: "319204", 6: "4420T6", 7: "290204"},
         ]),
     "language_switch": dict(
-        name="Switch languages: Spanish 1-2 before TJ, Chinese 1-3 at TJ, Calc BC in 11th",
+        name="Switch languages: Spanish before TJ, Chinese 1-3",
         ms=dict(math="1", lang="spanish", lang_lvl="2"),
         years=[
-            {1: "113036", 2: "431036", 3: "8403TJ", 4: "730000", 5: "3135TM", 6: "581000", 7: "3184T1",
+            {1: "113036", 2: "8403TJ", 3: "431036", 4: "3135TM", 5: "730000", 6: "581000", 7: "3184T1",
              "online": "6120SD"},
-            {1: "114036", 2: "222136", 3: "441036", 4: "740500", 5: "3160TN", 6: "582000", 7: "221204"},
+            {1: "114036", 2: "222136", 3: "441036", 4: "3160TN", 5: "740500", 6: "582000", 7: "2219T1"},
             {1: "1150T1", 2: "236036", 3: "4573TJ", 4: "317704", 5: "4470TJ", 6: "583000", 7: ["4320T6", "4320T7"]},
             {1: "119504", 2: "244504", 3: "4570TJ", 4: ["3178DE", "3198DE"], 6: "4621T2", 7: ["912032", "913032"]},
         ]),
@@ -195,7 +203,7 @@ def lang_rows(line):
             out.append(dict(code=f"MS{lang[:3].upper()}{lvl}", name=f"{lang} {lvl} (taken before TJ)",
                             dept="World Languages", grades=[7, 8], sem=False, level="std", prereq=[], coreq=[],
                             tags=["lang", "pre"], lang=lang, langLevel=lvl,
-                            note="Not offered in-building at TJ; used for middle school credit."))
+                            note="Middle school credit only."))
             continue
         out.append(dict(code=code, name=f"{lang} {lvl}", dept="World Languages", grades=[9, 10, 11, 12],
                         sem=False, level="std", prereq=[] if lvl == 1 else [[f"lang:{lang}:{lvl - 1}"]],
@@ -205,7 +213,7 @@ def lang_rows(line):
         if code.endswith("60"):
             out.append(dict(code=code, name=f"{lang} for Careers HN", dept="World Languages", grades=[10, 11, 12],
                             sem=False, level="hn", prereq=[[f"lang:{lang}:3"]], coreq=[], tags=["lang"],
-                            lang=lang, langLevel=4, note="Level-4 alternative to the standard level 4 course."))
+                            lang=lang, langLevel=4, note="Level 4 option."))
             continue
         lvl, nxt = nxt, nxt + 1
         out.append(dict(code=code, name=name or f"{lang} {lvl} HN", dept="World Languages", grades=[10, 11, 12],
@@ -330,8 +338,6 @@ def convert(courses):
         coreq_text = describe(c["coreq"], by_code, coreq=True)
         online_only = c["dept"] == "Online Campus" or "online" in c["tags"] or "eighth" in c["tags"]
         desc = c.get("note") or ""
-        if "tuition" in c["tags"] and "tuition" not in desc.lower() and "$" not in desc:
-            desc = (desc + " Tuition applies.").strip()
         out[c["code"]] = {
             "id": c["code"],
             "num": c["code"],
@@ -351,7 +357,7 @@ def convert(courses):
             "online_only": online_only,
             "skiptest": False,
             "approval": False,
-            "description": desc or f"See the FCPS Course Catalog for the full description of {c['name']}.",
+            "description": desc,
             "tags": c["tags"],
             "hidden": "pre" in c["tags"],
             **({"lang": c["lang"]} if c.get("lang") else {}),
@@ -372,7 +378,7 @@ def convert_labs(courses):
             "short_name": c["name"].replace(" TJ AV", ""),
             "prereqs": info["prereqs"],
             "recommended": info["recommended"],
-            "description": c.get("note", ""),
+            "description": "",
         }
         for grp in info["prereqs"] + info["recommended"]:
             for code in grp:
