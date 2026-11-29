@@ -30,6 +30,9 @@ function gpaEntries() {
     }
     // Middle school courses for high school credit (FCPS counts these unless expunged)
     if (gpaState.ms) {
+        // Every TJ student has Algebra 1 before TJ; it's on the transcript and in the GPA.
+        // Most take Algebra 1 HN in middle school; switch the level if yours was regular.
+        add("MSALG1", "Algebra 1", 1, 0.5, -1);
         var n = parseInt($("#ms-math").val()) || 0;
         for (var i = 0; i < n; i++) {
             var m = courses[MATHS[i]];
