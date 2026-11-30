@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "courses.src.txt"
 OUT = ROOT / "_site"
 
 SCHOOL_YEAR = "2026-27"
-VERSION = "2.13.2"  # bump when you publish a new data year or feature
+VERSION = "2.14.0"  # bump when you publish a new data year or feature
 MAINTAINER = os.environ.get("PLANNER_MAINTAINER", "TheRyan-Git")
 REPO_URL = os.environ.get("PLANNER_REPO_URL", f"https://github.com/{MAINTAINER}/tj-planner")
 # Where "Report a problem" sends reports. Leave blank to hide that option.
@@ -40,7 +40,7 @@ SITE_URL = os.environ.get("PLANNER_SITE_URL", f"https://{MAINTAINER.lower()}.git
 # Script load order matches the original asset bundle (plain .js first, then the former .coffee files).
 SCRIPTS = [
     "constants.js", "course_catalog.js", "gui.js", "interactivity.js", "prerequisites.js", "saving.js",
-    "grad_requirements.js", "navigation.js", "placeholder.js", "postload.js", "sort_labs.js", "tap.js", "a11y.js", "extras.js", "gpa.js", "report.js",
+    "grad_requirements.js", "navigation.js", "placeholder.js", "postload.js", "sort_labs.js", "tap.js", "a11y.js", "extras.js", "gpa.js", "report.js", "cbe.js",
 ]
 
 # (id, label, number of boxes). Logic lives in static/js/grad_requirements.js and prerequisites.js.
@@ -237,6 +237,40 @@ def lang_rows(line):
     return out
 
 
+# FCPS World Languages Credit by Exam (fcps.edu "World Languages Credit By Exam", 2026-27).
+# Exam name -> the planner's language name (so credits stack with TJ courses in that language).
+CBE_LANGUAGES = {
+    "American Sign Language": "ASL", "Amharic": "Amharic", "Arabic (Modern Standard)": "Arabic",
+    "Armenian": "Armenian", "Bengali": "Bengali", "Cabo Verdean": "Cabo Verdean", "Chin (Hakha)": "Chin",
+    "Chuukese": "Chuukese", "Classical Latin": "Latin", "Czech": "Czech", "Filipino (Tagalog)": "Filipino",
+    "French": "French", "German": "German", "Greek": "Greek", "Gujarati": "Gujarati",
+    "Haitian Creole": "Haitian Creole", "Hawaiian": "Hawaiian", "Hebrew": "Hebrew", "Hindi": "Hindi",
+    "Hmong": "Hmong", "Ilocano": "Ilocano", "Italian": "Italian", "Japanese": "Japanese", "Kannada": "Kannada",
+    "Khmer": "Khmer", "Korean": "Korean", "Malayalam": "Malayalam", "Mandarin (Simplified)": "Chinese",
+    "Mandarin (Traditional)": "Chinese", "Marathi": "Marathi", "Marshallese": "Marshallese",
+    "Mongolian": "Mongolian", "Nepali": "Nepali", "Pashto": "Pashto", "Persian/Farsi": "Persian",
+    "Polish": "Polish", "Portuguese (Brazilian)": "Portuguese", "Punjabi": "Punjabi", "Russian": "Russian",
+    "Samoan": "Samoan", "Sanskrit": "Sanskrit", "Somali (Maay Maay)": "Somali", "Somali (Maxaa)": "Somali",
+    "Spanish": "Spanish", "Swahili": "Swahili", "Tamil": "Tamil", "Telugu": "Telugu", "Thai": "Thai",
+    "Tigrinya": "Tigrinya", "Turkish": "Turkish", "Twi": "Twi", "Ukrainian": "Ukrainian", "Urdu": "Urdu",
+    "Vietnamese": "Vietnamese", "Yoruba": "Yoruba", "Yup'ik": "Yupik", "Zomi": "Zomi",
+}
+
+
+def cbe_courses():
+    """One hidden course per language and level (1-3). They only go in the Skip tests row,
+    and count toward 'lang:X:n' prerequisites like the matching TJ course."""
+    out = []
+    for lang in sorted(set(CBE_LANGUAGES.values())):
+        slug = "".join(ch for ch in lang.upper() if ch.isalnum())[:8]
+        for lvl in (1, 2, 3):
+            out.append(dict(code=f"CBE{slug}{lvl}", name=f"{lang} {lvl} (exam)", dept="World Languages",
+                            grades=[7, 8, 9, 10, 11, 12], sem=False, level="std", prereq=[], coreq=[],
+                            tags=["lang", "cbe"], lang=lang, langLevel=lvl,
+                            note="Earned on the FCPS World Languages Credit by Exam. Recorded as Pass: counts as credit, not in GPA."))
+    return out
+
+
 def load_courses():
     courses = []
     for n, raw in enumerate(SRC.read_text(encoding="utf-8").splitlines(), start=1):
@@ -270,6 +304,7 @@ def load_courses():
             c["lang"], c["langLevel"] = lang, lang_level
         courses.append(c)
 
+    courses.extend(cbe_courses())
     codes = [c["code"] for c in courses]
     dupes = sorted({c for c in codes if codes.count(c) > 1})
     if dupes:
@@ -365,7 +400,8 @@ def convert(courses):
                  for grp in c["coreq"]]) if g["ids"]],
             "prereqs": to_dnf(c["prereq"], c["coreq"], courses, keep, c["code"]),
             "equivalent": c["code"],
-            "summer": c["code"] in SUMMER_OK or (bool(c.get("lang")) and c["level"] != "ap" and "pre" not in c["tags"]),
+            "summer": c["code"] in SUMMER_OK or (bool(c.get("lang")) and c["level"] != "ap"
+                                                 and "pre" not in c["tags"] and "cbe" not in c["tags"]),
             "online": False,
             "online_only": online_only,
             "skiptest": False,
@@ -378,7 +414,7 @@ def convert(courses):
             "approval": False,
             "description": desc,
             "tags": c["tags"],
-            "hidden": "pre" in c["tags"],
+            "hidden": "pre" in c["tags"] or "cbe" in c["tags"],
             **({"lang": c["lang"]} if c.get("lang") else {}),
         }
     return out

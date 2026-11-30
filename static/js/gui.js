@@ -64,10 +64,13 @@ function onUpdate() {
 function boxHasRoom($box, course) {
     var contents = $box.children(".course");
     if (boxType($box) === 3) {
-        return contents.length < 4 && !contents.filter("[data-course-id='" + course.id + "']").length;
+        return contents.length < 6 && !contents.filter("[data-course-id='" + course.id + "']").length;
     }
     if ($box.children("#lab_placeholder").length) {
         return false;
+    }
+    if (boxType($box) === 1) {
+        return summerRule($box, course, contents) === "";
     }
     if (contents.length === 0) {
         return true;

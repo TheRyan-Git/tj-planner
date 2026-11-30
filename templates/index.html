@@ -157,6 +157,9 @@
                         Skip tests
                     </button>
                 </div>
+                <button id="cbe-open" type="button" class="btn btn-outline-primary btn-sm mb-2" data-toggle="modal" data-target="#cbeModal">
+                    <i class="fas fa-language" aria-hidden="true"></i> + Language Credit by Exam
+                </button>
             </div>
             <div id="grid-col" class="col-lg-5 col-md-9 col-12 h-100 p-2 d-flex flex-column">
                 <div id="template-bar" class="input-group m-2 flex-shrink-0 flex-wrap">
@@ -420,6 +423,103 @@
         </div>
     </div>
     <pre id="print-gpa" class="d-none"></pre>
+    <div class="modal fade" id="cbeModal" tabindex="-1" role="dialog" aria-labelledby="cbe-title" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="cbe-title">Language Credit by Exam</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small">FCPS tests 57 languages (grades 7-12). Your score gives 1-3 credits, recorded as Pass. They count toward the 3 years of one language and as prerequisites for the next level.</p>
+                    <div class="form-group">
+                        <label for="cbe-lang" class="font-weight-bold mb-1">Language</label>
+                        <select id="cbe-lang" class="custom-select">
+                                <option value="ASL">American Sign Language</option>
+                                <option value="Amharic">Amharic</option>
+                                <option value="Arabic">Arabic (Modern Standard)</option>
+                                <option value="Armenian">Armenian</option>
+                                <option value="Bengali">Bengali</option>
+                                <option value="Cabo Verdean">Cabo Verdean</option>
+                                <option value="Chin">Chin (Hakha)</option>
+                                <option value="Chuukese">Chuukese</option>
+                                <option value="Latin">Classical Latin</option>
+                                <option value="Czech">Czech</option>
+                                <option value="Filipino">Filipino (Tagalog)</option>
+                                <option value="French">French</option>
+                                <option value="German">German</option>
+                                <option value="Greek">Greek</option>
+                                <option value="Gujarati">Gujarati</option>
+                                <option value="Haitian Creole">Haitian Creole</option>
+                                <option value="Hawaiian">Hawaiian</option>
+                                <option value="Hebrew">Hebrew</option>
+                                <option value="Hindi">Hindi</option>
+                                <option value="Hmong">Hmong</option>
+                                <option value="Ilocano">Ilocano</option>
+                                <option value="Italian">Italian</option>
+                                <option value="Japanese">Japanese</option>
+                                <option value="Kannada">Kannada</option>
+                                <option value="Khmer">Khmer</option>
+                                <option value="Korean">Korean</option>
+                                <option value="Malayalam">Malayalam</option>
+                                <option value="Chinese">Mandarin (Simplified)</option>
+                                <option value="Chinese">Mandarin (Traditional)</option>
+                                <option value="Marathi">Marathi</option>
+                                <option value="Marshallese">Marshallese</option>
+                                <option value="Mongolian">Mongolian</option>
+                                <option value="Nepali">Nepali</option>
+                                <option value="Pashto">Pashto</option>
+                                <option value="Persian">Persian/Farsi</option>
+                                <option value="Polish">Polish</option>
+                                <option value="Portuguese">Portuguese (Brazilian)</option>
+                                <option value="Punjabi">Punjabi</option>
+                                <option value="Russian">Russian</option>
+                                <option value="Samoan">Samoan</option>
+                                <option value="Sanskrit">Sanskrit</option>
+                                <option value="Somali">Somali (Maay Maay)</option>
+                                <option value="Somali">Somali (Maxaa)</option>
+                                <option value="Spanish">Spanish</option>
+                                <option value="Swahili">Swahili</option>
+                                <option value="Tamil">Tamil</option>
+                                <option value="Telugu">Telugu</option>
+                                <option value="Thai">Thai</option>
+                                <option value="Tigrinya">Tigrinya</option>
+                                <option value="Turkish">Turkish</option>
+                                <option value="Twi">Twi</option>
+                                <option value="Ukrainian">Ukrainian</option>
+                                <option value="Urdu">Urdu</option>
+                                <option value="Vietnamese">Vietnamese</option>
+                                <option value="Yoruba">Yoruba</option>
+                                <option value="Yupik">Yup'ik</option>
+                                <option value="Zomi">Zomi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cbe-credits" class="font-weight-bold mb-1">Credits earned</label>
+                        <select id="cbe-credits" class="custom-select">
+                            <option value="1">1 credit (Novice High)</option>
+                            <option value="2">2 credits (Intermediate Low)</option>
+                            <option value="3" selected>3 credits (Intermediate Mid)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cbe-year" class="font-weight-bold mb-1">Taken before</label>
+                        <select id="cbe-year" class="custom-select">
+                            <option value="0">9th grade (middle school or summer before TJ)</option>
+                            <option value="1">10th grade</option>
+                            <option value="2">11th grade</option>
+                            <option value="3">12th grade</option>
+                        </select>
+                    </div>
+                    <p class="small text-muted mb-0">Two tries per language, one per school year. Sign up with your counselor in the fall. Arabic is scored in Modern Standard Arabic only.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="cbe-add">Add to Skip tests</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal fade" id="exportModal" tabindex="-1" role="dialog" aria-labelledby="exportModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
@@ -456,17 +556,24 @@
                     <tr><th scope="row">What do the icons mean?</th><td><i class="fas fa-check-circle" style="color:#18794e" aria-hidden="true"></i> All set.<br><i class="fas fa-exclamation-circle" style="color:#b35c00" aria-hidden="true"></i> Allowed, but not the usual grade for it.<br><i class="fas fa-times-circle" style="color:#c62828" aria-hidden="true"></i> Missing something. The reason is under the course name; tap the ✕ to see the courses you need.</td></tr>
                     <tr><th scope="row">Can I skip Foundations of CS?</th><td>Yes. Pass the CS Readiness Assessment (in Java, given in late spring) or get a 5 on AP CS A. You start in AP CS A, and that becomes your CS credit. An AP score by itself isn't credit.</td></tr>
                     <tr><th scope="row">How does the GPA tab work?</th><td>Tap GPA on the right edge. Enter grades for finished courses and leave the rest blank. It shows your GPA so far, a projection, the max you can still reach, and what you need for a goal. FCPS adds 0.5 for HN and 1.0 for AP, and counts high school courses from middle school unless you had them removed.</td></tr>
-                    <tr><th scope="row">Can I test out of a language?</th><td>If you already speak one, the FCPS World Languages Credit by Exam can give you up to 3 credits. You get two tries per language, one per year. Ask your counselor to sign up.</td></tr>
-                    <tr><th scope="row">Where do skip tests go?</th><td>Turn on "Skip tests" under the course list. Foundations of CS there means you passed the CS Readiness Assessment (no credit). Language levels there count as credit by exam.</td></tr>
+                    <tr><th scope="row">Can I test out of a language?</th><td>Yes, if you can already speak and write it. The FCPS World Languages Credit by Exam covers 57 languages (Vietnamese, Hindi, Tagalog, Korean, and many more). Your level sets the credits: Novice High = 1, Intermediate Low = 2, Intermediate Mid = 3. They show as Pass on your transcript and count toward the 3-year language requirement. Add them with "+ Language Credit by Exam."</td></tr>
+                    <tr><th scope="row">When is the language exam?</th><td>Grades 7–12, in the fall. Sign up with your counselor Sept 8–Oct 16, 2026; testing is Nov 4–24. New to FCPS after Oct 16: sign up Jan 4–Feb 19, 2027, test Mar 1–18. No late sign-ups. Two tries per language, one per school year. Arabic is scored in Modern Standard only.</td></tr>
+                    <tr><th scope="row">What do I take after the exam?</th><td>The next level up: 1 credit → level 2, 2 credits → level 3, 3 credits → level 4 HN. If your language isn't taught at TJ, you can stop there or start a new one.</td></tr>
+                    <tr><th scope="row">Language not offered at TJ?</th><td>Use the Credit by Exam, or take it through an accredited program with approval from the Director of Student Services first. Arabic, ASL and Korean are on the 9th grade course form as online classes.</td></tr>
+                    <tr><th scope="row">Level 3 online, then AP?</th><td>Allowed, but you have to pass a proficiency test before signing up for AP. Level 4 HN is the safer next step.</td></tr>
+                    <tr><th scope="row">Where do skip tests go?</th><td>Turn on "Skip tests" under the course list. Foundations of CS there means you passed the CS Readiness Assessment (no credit). Language levels there are Credit by Exam (real credit, no GPA).</td></tr>
                     <tr><th scope="row">When does CS have to be done?</th><td>Before 11th grade. The summer after 10th is your last chance.</td></tr>
-                    <tr><th scope="row">Can I skip a math level?</th><td>No. It goes Algebra 1 → Geometry HN → Algebra 2 HN → AP Precalc (AB or BC).</td></tr>
+                    <tr><th scope="row">Can I skip a math level?</th><td>No. It goes Algebra 1 → Geometry HN → Algebra 2 HN → AP Precalc (AB or BC). Math electives open up after 9th grade. Repeating a level is fine if your base is shaky, in math or language.</td></tr>
                     <tr><th scope="row">AB or BC?</th><td>Precalc AB leads to Calc AB. Precalc BC leads to Calc BC.</td></tr>
-                    <tr><th scope="row">Can I take math over the summer?</th><td>Only Geometry HN through FCPS, and only if you're coming into 9th grade with Algebra 1 done.</td></tr>
-                    <tr><th scope="row">What about other summer classes?</th><td>Health &amp; PE, EPF, Foundations of CS (TJ summer school) and world languages are the usual ones. Core classes only count if FCPS offers them at Honors or AP. Anything outside FCPS needs an IS-158 approved before you sign up. One class per summer to get ahead (Self-Directed EPF can be extra). Turn on the summer row with "Show/hide summer."</td></tr>
-                    <tr><th scope="row">Do middle school classes count?</th><td>Yes. High school math and language classes count toward credits and GPA. Parents can ask to drop them from your transcript in the first 9 weeks of 9th grade, but you lose the credit.</td></tr>
+                    <tr><th scope="row">Can I take math over the summer?</th><td>Only Geometry HN, with an approved request and an accredited transcript. Nothing in the summer gives Algebra 2 credit. TJ suggests taking Geometry during the year if you can.</td></tr>
+                    <tr><th scope="row">What can I take in the summer?</th><td>Coming into 9th: Health &amp; PE 9, a world language, EPF, or Geometry HN. CS (Foundations) is only for rising 10th and 11th graders. One class per summer; Self-Directed EPF can be a second. Summer is optional.</td></tr>
+                    <tr><th scope="row">How do I get summer credit?</th><td>Get permission before you register: Summer School Request Form plus FCPS form IS-158. The school has to be accredited (FCPS Online Campus, Virtual Virginia, Virtual Loudoun and Virtual Prince William are common). Send an official transcript to TJ's Summer School Coordinator by Aug 7, 2026 or a week after you finish; screenshots don't count. Online Campus and Virtual Virginia send it for you. TJ's own summer school is for current students.</td></tr>
+                    <tr><th scope="row">Do middle school classes count?</th><td>Yes, if your middle school gave credit and it's on your official transcript. They count toward credits and GPA. You can have one removed once, in the first quarter of 9th grade: talk to your counselor and turn in the paperwork by the end of the first nine weeks. You lose the credit and any SOL credit tied to it.</td></tr>
                     <tr><th scope="row">What's the language requirement?</th><td>3 levels of the same language. Middle school levels count. Two years each of two languages doesn't.</td></tr>
                     <tr><th scope="row">How do I get EPF?</th><td>Self-Directed EPF (8th course, $130, grades 9–11), EPF through Online Campus, or AP Macro/Micro.</td></tr>
                     <tr><th scope="row">What's an 8th course?</th><td>An extra online class after school. One per year, $680. Electives only, except EPF. HPE 10 can't be taken this way.</td></tr>
+                    <tr><th scope="row">Does 8th period count?</th><td>No. 8th period is clubs and activities (over 100), not credit.</td></tr>
+                    <tr><th scope="row">Online Health &amp; PE 9?</th><td>Possible, but not recommended. It has to be one of your 7 classes, taken off campus 1st period, and your parents drive.</td></tr>
                     <tr><th scope="row">What's Online Campus?</th><td>One of your 7 classes can be online each year, free. It meets online once a week in the evening, and that period you're off campus.</td></tr>
                     <tr><th scope="row">What counts as 4th social studies?</th><td>AP Human Geography, or anything marked "Counts as 4th social studies" (like History of Science or two semester electives).</td></tr>
                     <tr><th scope="row">Chemistry in 9th?</th><td>Only if you're in AP Precalc or higher that year.</td></tr>
@@ -474,7 +581,7 @@
                     <tr><th scope="row">AP Bio in 10th?</th><td>Yes, alongside Chemistry.</td></tr>
                     <tr><th scope="row">What counts as 4th science?</th><td>A (*) course (AP Bio, AP Chem, AP Physics 2, APES) or a second physics, like AP Physics C after AP Physics 1. Other TJ science courses may count; ask your counselor.</td></tr>
                     <tr><th scope="row">What science senior year?</th><td>If you've taken AP Bio, AP Chem, APES, or two AP physics courses, your senior science has to be one of those APs.</td></tr>
-                    <tr><th scope="row">How do course requests work?</th><td>Enter 7 credits and 6 alternates in StudentVUE, then meet with your counselor (Jan–Mar). Your picks lock after that meeting.</td></tr>
+                    <tr><th scope="row">How do course requests work?</th><td>Enter 7 credits and 6 alternates in StudentVUE, then meet with your counselor (Jan–Mar). Your picks lock after that meeting. It isn't first come, first served, but electives and Level 1 languages can fill up, so rank electives in order.</td></tr>
                     <tr><th scope="row">Can I change my schedule later?</th><td>Week 1: only fixes for mistakes. Week 2: level changes and drops. After that it's hard, and switching labs or swapping an elective you don't want isn't allowed.</td></tr>
                 </tbody>
               </table>
@@ -571,7 +678,8 @@
                 <p>Semester (half-year) courses are marked by being half as tall as a normal one. You can fit two semester courses in one box.</p>
                 <p>Click the "Enter middle school courses..." button to record middle school courses you have taken that are eligable for credit in high school. (That means math and world languages.)</p>
                 <p>The "Summer", "Online" and "Skip tests" buttons under the course list show extra rows. Summer and Skip tests in a year's column mean <em>before</em> that year (the Freshman column is the summer before 9th grade).</p>
-                <p><b>Skip tests:</b> put Foundations of CS there if you passed the CS Readiness Assessment. It counts as done for AP CS A, but gives no CS credit, so AP CS A becomes your CS credit. Put language levels there if you earned them on the FCPS World Languages Credit by Exam (up to 3 credits); those count as real credit.</p>
+                <p><b>Skip tests:</b> put Foundations of CS there if you passed the CS Readiness Assessment. It counts as done for AP CS A, but gives no CS credit, so AP CS A becomes your CS credit. For languages, use "+ Language Credit by Exam" (57 languages, 1-3 credits). Those count as credit and as prerequisites for the next level, but not in your GPA.</p>
+                <p><b>Summer:</b> one course per summer, plus Self-Directed EPF if you want. Summer CS only fits the Sophomore or Junior summer.</p>
                 <p>Borders indicate whether the course is an AP (<b style="color: purple;">purple</b>) or post-AP (<b style="color: green">green</b>)</p>
                 <h5>What's new for {{ school_year }}</h5>
                 <p>The course list, prerequisites, required courses and graduation requirements now follow the <a href="https://tjhsst.fcps.edu/courseselection">{{ school_year }} TJHSST Course Selection Sheet and 4-Year Course Planning Sheet</a>. Each year has 7 periods (on Anchor Days you attend all seven). The course codes shown under each course are the codes you enter in SIS.</p>

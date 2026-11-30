@@ -14,8 +14,11 @@ function canPlace($box, course, $moving) {
     if ($moving) {
         contents = contents.not($moving);
     }
+    if (boxType($box) === 1) {
+        return summerRule($box, course, contents) === "";
+    }
     if (boxType($box) === 3) {   // skip tests: several tests can go in one box
-        return contents.length < 4 && !contents.filter("[data-course-id='" + course.id + "']").length;
+        return contents.length < 6 && !contents.filter("[data-course-id='" + course.id + "']").length;
     }
     if (contents.length === 0) {
         return true;
@@ -142,16 +145,20 @@ function tapRemove() {
 function whyNotHere($box, course) {
     var type = boxType($box);
     if (type === 1 && !course.summer) {
-        return course.short_name + " can't be taken over the summer. Summer is for Health & PE, EPF, Foundations of CS, Geometry HN and world languages.";
+        return course.short_name + " can't be taken over the summer. Summer is for Health & PE, EPF, CS (rising 10th/11th), Geometry HN and world languages.";
     }
     if (type === 3 && !course.testable) {
-        return "Skip tests are for Foundations of CS (CS Readiness Assessment) and world language levels 1-3 (Credit by Exam).";
+        return "Skip tests are for Foundations of CS (CS Readiness Assessment) and world language levels 1-3 (Credit by Exam). Use \"+ Language exam\" for other languages.";
     }
     if (type === 2 && !(course.online || course.online_only)) {
         return "The online row is only for Online Campus courses.";
     }
     if (type === 0 && course.online_only) {
         return course.short_name + " is an Online Campus course. Put it in the online row (Show/hide online).";
+    }
+    var sr = summerRule($box, course, $box.children(".course"));
+    if (sr) {
+        return sr;
     }
     if ($box.hasClass("filled") || $box.children("#lab_placeholder").length) {
         return "That period is your senior research lab.";

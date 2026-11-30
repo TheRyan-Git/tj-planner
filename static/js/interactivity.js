@@ -60,8 +60,11 @@ function validDrop(event) {
             return false;
         }
         contents = target.children(".course:not(#lab_placeholder)");
+        if (boxType(target) === 1) {
+            return summerRule(target, course_dragged, contents.not("#" + id)) === "";
+        }
         if (boxType(target) === 3) {   // skip tests: several tests can go in one box
-            return contents.length < 4 && !contents.filter("[data-course-id='" + course_dragged.id + "']").length;
+            return contents.length < 6 && !contents.filter("[data-course-id='" + course_dragged.id + "']").length;
         }
         if (contents.length === 0) {
             return true;
@@ -88,6 +91,23 @@ function boxType(box) {
         return 3;
     }
     return 0;
+}
+
+// Summer rules (TJ class of 2030 FAQ): one summer course for credit, except Self-Directed
+// EPF can go with one other; summer CS is only for rising 10th and 11th graders.
+var SD_EPF = "6120SD";
+function summerRule($box, course, contents) {
+    if (boxType($box) !== 1) { return ""; }
+    var col = parseInt(($box.attr("id") || "").split("-")[2]);
+    if (course.category === "Computer Science" && col !== 2 && col !== 3) {
+        return "Summer CS is only for rising 10th and 11th graders (the Sophomore or Junior summer).";
+    }
+    var others = contents.filter(function () { return $(this).attr("data-course-id") !== SD_EPF; });
+    var hasSD = contents.length !== others.length;
+    if (course.id === SD_EPF) {
+        return (!hasSD && others.length <= 1) ? "" : "That summer is full.";
+    }
+    return others.length === 0 ? "" : "Only one summer course per summer (Self-Directed EPF can go with it).";
 }
 
 function boxTypeAllowed(course, type) {

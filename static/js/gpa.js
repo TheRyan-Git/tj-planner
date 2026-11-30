@@ -207,6 +207,10 @@ function getPublicString() {
 }
 
 $(function () {
+    // Escape closes the panel even when focus has moved outside it
+    $(document).on("keydown", function (e) {
+        if (e.key === "Escape" && $("#gpaPanel").hasClass("show")) { $("#gpaPanel").modal("hide"); }
+    });
     $("#gpaPanel")
         .on("show.bs.modal", function () { $(this).addClass("showing"); renderGPA(); })
         .on("shown.bs.modal", function () { $(this).removeClass("showing"); });
