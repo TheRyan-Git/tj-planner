@@ -91,10 +91,10 @@ Everything comes from one readable table, **`data/courses.src.txt`**. The commen
 
 Middle-school course codes live in `static/js/constants.js`.
 
-## Data sources
+## Data sources and limits
 
 - TJHSST General Info and FAQ, Class of 2030: https://tjhsst.fcps.edu/general-info-and-faq-class-2030
-- FCPS World Languages Credit by Exam: https://www.fcps.edu/academics/high/world-languages/credit-exam-world-languages and limits
+- FCPS World Languages Credit by Exam: https://www.fcps.edu/academics/high/world-languages/credit-exam-world-languages
 
 | Data | Source |
 |---|---|
