@@ -670,3 +670,10 @@ body.a11y-motion .modal-side .modal-dialog { transition: none; }
 }
 
 #unofficial { font-size: 0.8rem; margin-top: -4px; margin-bottom: 2px; text-align: center; }
+
+/* A placed course you can swap with (tap-to-move) */
+.course.tap-swap {
+    outline: 3px dashed #1a5fb4;
+    outline-offset: -3px;
+    cursor: pointer;
+}

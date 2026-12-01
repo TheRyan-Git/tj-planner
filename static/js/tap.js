@@ -76,7 +76,7 @@ function tapSelect(course, $el, $highlight, opts) {
     $("#tap-cancel").text("Cancel");
     tapSelection = {course: course, $el: $el};
     $highlight.addClass("tap-selected");
-    var targets = 0;
+    var targets = 0, swaps = 0;
     $("#grid td.grid__box").each(function () {
         var $box = $(this);
         if ($el && $box.is($el.parent())) {
@@ -85,13 +85,20 @@ function tapSelect(course, $el, $highlight, opts) {
         if (canPlace($box, course, $el)) {
             $box.addClass("tap-target");
             targets++;
+        } else {
+            $box.children(".course").not("#lab_placeholder").not($el || $()).each(function () {
+                if (!swapReason($el, course, $(this))) { $(this).addClass("tap-swap"); swaps++; }
+            });
         }
     });
     var why = $el ? $el.attr("data-why") : "";
     var problem = $el && $el.attr("data-status") && $el.attr("data-status") !== "OK";
     var msg = course.short_name + (problem ? ": " + why : ".");
+    var verb = $el ? "swap" : "replace";
     if (targets) {
-        msg += " Tap a highlighted box to " + ($el ? "move it." : "add it.");
+        msg += " Tap a highlighted box to " + ($el ? "move it" : "add it") + (swaps ? ", or a dashed course to " + verb + "." : ".");
+    } else if (swaps) {
+        msg += " Tap a dashed course to " + verb + " it.";
     } else if (!$el) {
         msg += " No open box. Remove a course first, or show the summer/online rows.";
     }
@@ -114,6 +121,7 @@ function tapSelect(course, $el, $highlight, opts) {
 }
 
 function tapClear() {
+    $(".tap-swap").removeClass("tap-swap");
     tapSelection = null;
     $("#tap-text").removeClass("tap-problem");
     $(".catalog-match").removeClass("catalog-match");
@@ -191,6 +199,44 @@ function tapSwap(newCourse) {
     notify("Swapped " + sel.course.short_name + " for " + newCourse.short_name + ".", true);
 }
 
+// ---------------------------------------------------------------- swapping
+// $moving: the placed course being moved (or null for a course from the list).
+// $target: a placed course. Grid course <-> grid course trade places; a course from the
+// list replaces the target. Returns "" when done, or the reason it can't happen.
+function swapReason($moving, course, $target) {
+    var $b = $target.parent();
+    var target = courses[$target.attr("data-course-id")];
+    if (!$b.is("td.grid__box") || $target.is("#lab_placeholder")) { return "That spot can't be swapped."; }
+    if ($moving && $moving.parent().is($b)) { return "They're already in the same box."; }
+    if (!canPlace($b, course, $target)) {
+        return "Can't swap: " + course.short_name + " can't go in " + target.short_name + "'s spot. " + (whyNotHere($b, course) || "Year-long and semester courses don't trade evenly.");
+    }
+    if ($moving && !canPlace($moving.parent(), target, $moving)) {
+        return "Can't swap: " + target.short_name + " can't go in " + course.short_name + "'s spot. " + (whyNotHere($moving.parent(), target) || "Year-long and semester courses don't trade evenly.");
+    }
+    return "";
+}
+function doSwap($moving, course, $target) {
+    var why = swapReason($moving, course, $target);
+    if (why) { notify(why); return false; }
+    var target = courses[$target.attr("data-course-id")];
+    if ($moving) {
+        var $mark = $("<span>");
+        $moving.before($mark);
+        $target.before($moving);
+        $mark.replaceWith($target);
+        notify("Swapped " + course.short_name + " and " + target.short_name + ".", true);
+    } else {
+        $moving = createCourseDraggable(course);
+        $target.replaceWith($moving);
+        notify("Replaced " + target.short_name + " with " + course.short_name + ".", true);
+    }
+    tapClear();
+    onUpdate();
+    $moving.trigger("focus");
+    return true;
+}
+
 function tapPlace($box) {
     var sel = tapSelection;
     if (!sel || !canPlace($box, sel.course, sel.$el)) {
@@ -251,6 +297,12 @@ $(function () {
             }
             if ($box.hasClass("tap-target") || !$course.length) {
                 tapPlace($box);
+                return;
+            }
+            // Tapped a dashed course: swap (or replace, for a course from the list).
+            // Any other course just becomes the new selection.
+            if (!tapSelection.swap && $course.hasClass("tap-swap")) {
+                doSwap(tapSelection.$el, tapSelection.course, $course);
                 return;
             }
         }

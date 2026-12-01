@@ -16,6 +16,16 @@ function drop(event) {
     if (!validDrop(event)) {
         var $t = $(event.target).closest("td.grid__box");
         var dragged = courses[$("#" + id).attr("data-course-id")];
+        // Dropped on a course (or a box with one course): swap, or replace if from the list
+        var $onto = $(event.target).closest(".course").not("#lab_placeholder");
+        var inBox = $t.children(".course").not("#lab_placeholder");
+        if (!$onto.length && inBox.length === 1) { $onto = inBox; }
+        var $moving = id.startsWith("c") ? $("#" + id) : null;
+        if ($t.length && dragged && $onto.length && !$onto.is($moving || $()) && typeof doSwap === "function"
+            && !swapReason($moving, dragged, $onto)) {
+            doSwap($moving, dragged, $onto);
+            return;
+        }
         if ($t.length && dragged && typeof whyNotHere === "function") {
             var why = whyNotHere($t, dragged);
             if (why) { notify(why); }
